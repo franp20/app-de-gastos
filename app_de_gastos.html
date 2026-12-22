@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis de Gastos · Neto Real</title>
+  <!-- Tailwind CSS with class-based dark mode -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-toast {
+      animation: slideIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeExpand {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-expand {
+      animation: fadeExpand 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200 selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- AUTH SCREEN (Shown when not logged in) -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 mb-3">
+          <i data-lucide="wallet" class="w-6 h-6"></i>
+        </div>
+        <h1 class="text-xl font-extrabold text-slate-900 dark:text-white">Análisis de Gastos</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Iniciá sesión para ver y sincronizar tus gastos desde cualquier dispositivo.</p>
+      </div>
+
+      <!-- Login / Register Toggle -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mb-5">
+        <button
+          id="authTabLogin"
+          type="button"
+          class="py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm"
+        >
+          Iniciar sesión
+        </button>
+        <button
+          id="authTabRegister"
+          type="button"
+          class="py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+        >
+          Crear cuenta
+        </button>
+      </div>
+
+      <form id="authForm" class="space-y-4">
+        <div>
+          <label for="authEmail" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email</label>
+          <input
+            id="authEmail"
+            type="email"
+            required
+            placeholder="tuemail@ejemplo.com"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+          />
+        </div>
+        <div>
+          <label for="authPassword" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Contraseña</label>
+          <input
+            id="authPassword"
+            type="password"
+            required
+            minlength="6"
+            placeholder="Mínimo 6 caracteres"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+          />
+        </div>
+
+        <div id="authError" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 rounded-xl px-3 py-2"></div>
+        <div id="authMessage" class="hidden text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 rounded-xl px-3 py-2"></div>
+
+        <button
+          id="authSubmitBtn"
+          type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-500/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>Ingresar</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP WRAPPER (Hidden until logged in) -->
+  <div id="appWrapper" class="hidden">
+
+  <!-- Top Header -->
+  <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20 shrink-0">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight truncate">Análisis de Gastos</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">Sin conversión · Moneda original y cálculo neto real</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btnOpenImportHeader"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-500/20 transition-colors cursor-pointer"
+          title="Cargar resumen de tarjeta de crédito"
+        >
+          <i data-lucide="file-up" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Cargar Resumen</span>
+        </button>
+
+        <button
+          id="btnThemeToggle"
+          type="button"
+          class="p-2 rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          title="Cambiar tema claro/oscuro"
+        >
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+
+        <button
+          id="btnExportCsv"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          title="Descargar movimientos en CSV"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Exportar CSV</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-1.5 pl-2 ml-1 border-l border-slate-200 dark:border-slate-800">
+          <span id="userEmailBadge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 max-w-[140px] truncate" title=""></span>
+        </div>
+
+        <button
+          id="btnLogout"
+          type="button"
+          class="p-2 rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400 transition-colors cursor-pointer"
+          title="Cerrar sesión"
+        >
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT COLUMN: Quick Expense Form -->
+      <section class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+              Cargar nuevo gasto
+            </h2>
+            <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Rápido</span>
+          </div>
+
+          <form id="expenseForm" class="space-y-4">
+            <!-- Moneda (Segmented Toggle) -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Moneda</label>
+              <div id="monedaToggleGroup" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <button
+                  type="button"
+                  data-moneda="ARS"
+                  class="moneda-btn py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm"
+                >
+                  Pesos - ARS ($)
+                </button>
+                <button
+                  type="button"
+                  data-moneda="USD"
+                  class="moneda-btn py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                >
+                  Dolares - (US$)
+                </button>
+              </div>
+              <input type="hidden" id="inputMoneda" value="ARS" />
+            </div>
+
+            <!-- Monto total pagado -->
+            <div>
+              <label for="inputMonto" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Monto total pagado <span class="text-rose-500">*</span>
+              </label>
+              <div class="relative">
+                <span id="montoPrefix" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 pointer-events-none">$</span>
+                <input
+                  id="inputMonto"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="0.00"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                />
+              </div>
+            </div>
+
+            <!-- Medio de Pago -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Medio de pago</label>
+              <div class="grid grid-cols-3 gap-2" id="medioGroup">
+                <button
+                  type="button"
+                  data-medio="Credito"
+                  class="medio-btn px-2 py-2.5 rounded-xl text-xs font-semibold border transition-all flex flex-col items-center justify-center gap-1 bg-indigo-600 text-white border-indigo-600 shadow-sm cursor-pointer"
+                >
+                  <i data-lucide="credit-card" class="w-4 h-4"></i>
+                  <span>Crédito</span>
+                </button>
+                <button
+                  type="button"
+                  data-medio="Transferencia"
+                  class="medio-btn px-2 py-2.5 rounded-xl text-xs font-semibold border transition-all flex flex-col items-center justify-center gap-1 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                >
+                  <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                  <span>Transfer.</span>
+                </button>
+                <button
+                  type="button"
+                  data-medio="Efectivo"
+                  class="medio-btn px-2 py-2.5 rounded-xl text-xs font-semibold border transition-all flex flex-col items-center justify-center gap-1 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                >
+                  <i data-lucide="banknote" class="w-4 h-4"></i>
+                  <span>Efectivo</span>
+                </button>
+              </div>
+              <input type="hidden" id="inputMedio" value="Credito" />
+            </div>
+
+            <!-- CONDITIONAL CREDIT CARD FIELDS (Only visible when Medio === "Credito") -->
+            <div id="creditCardFields" class="animate-expand grid grid-cols-12 gap-3 p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/60">
+              <div class="col-span-8">
+                <label for="inputTarjeta" class="block text-xs font-semibold text-indigo-900 dark:text-indigo-200 mb-1.5">
+                  Tarjeta de Crédito
+                </label>
+                <select
+                  id="inputTarjeta"
+                  class="w-full rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                >
+                  <option value="BBVA Visa">BBVA Visa</option>
+                  <option value="Mercado Pago Master Card">Mercado Pago Master Card</option>
+                  <option value="BBVA Master Card">BBVA Master Card</option>
+                </select>
+              </div>
+              <div class="col-span-4">
+                <label for="inputCuotas" class="block text-xs font-semibold text-indigo-900 dark:text-indigo-200 mb-1.5">
+                  Cuotas
+                </label>
+                <select
+                  id="inputCuotas"
+                  class="w-full rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                >
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Préstamo / Reintegro -->
+            <div>
+              <label for="inputPrestamo" class="block text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1.5 flex items-center gap-1">
+                <i data-lucide="hand-coins" class="w-3.5 h-3.5"></i>
+                Préstamo / Reintegro (opcional)
+              </label>
+              <div class="relative">
+                <span id="prestamoPrefix" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-600/80 dark:text-emerald-400/80 pointer-events-none">$</span>
+                <input
+                  id="inputPrestamo"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value=""
+                  placeholder="0.00"
+                  class="w-full rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/30 pl-10 pr-3.5 py-2.5 text-sm font-semibold text-emerald-900 dark:text-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                />
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                Ej: pagaste la cena con tu tarjeta y te transfirieron una parte. Se resta del monto para mostrar tu gasto real.
+              </p>
+            </div>
+
+            <!-- Live Preview Badge -->
+            <div class="rounded-xl bg-slate-900 dark:bg-slate-950 border border-slate-800 text-white p-3.5 flex flex-col gap-1 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-300">Gasto Real Neto</span>
+                <span id="previewNeto" class="text-base font-extrabold text-emerald-400 tracking-tight">$ 0,00</span>
+              </div>
+              <div id="previewCuotaRow" class="hidden flex items-center justify-between pt-1.5 mt-1 border-t border-slate-700/80 text-[11px] text-slate-300">
+                <span id="previewCuotaLabel">Valor aprox. por cuota</span>
+                <span id="previewCuota" class="font-semibold text-indigo-300">$ 0,00</span>
+              </div>
+              <div id="previewWarning" class="hidden text-[11px] text-amber-300 pt-1">
+                ⚠️ El préstamo supera el monto total pagado.
+              </div>
+            </div>
+
+            <!-- Categoría + Subcategoría -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="inputCategoria" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Categoría</label>
+                <select
+                  id="inputCategoria"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                >
+                  <option value="Gastos Fijos">Gastos Fijos</option>
+                  <option value="Recreativo">Recreativo</option>
+                  <option value="Viajes">Viajes</option>
+                </select>
+              </div>
+              <div>
+                <label for="inputSubcategoria" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Subcategoría</label>
+                <select
+                  id="inputSubcategoria"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                >
+                  <!-- Dynamic options -->
+                </select>
+              </div>
+            </div>
+
+            <!-- Descripción + Fecha -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-7">
+                <label for="inputDescripcion" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Descripción</label>
+                <input
+                  id="inputDescripcion"
+                  type="text"
+                  placeholder="Ej: Cena con amigos, YPF, etc."
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                />
+              </div>
+              <div class="sm:col-span-5">
+                <label for="inputFecha" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Fecha</label>
+                <input
+                  id="inputFecha"
+                  type="date"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2.5 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                />
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-500/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+            >
+              <i data-lucide="save" class="w-4 h-4"></i>
+              Guardar gasto
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Dashboard & Movements -->
+      <section class="lg:col-span-7 xl:col-span-8 space-y-6">
+        <!-- Dashboard Title + Year/Month Filters + Independent Currency Switcher (No Conversion) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col gap-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                Análisis de Gastos
+              </h2>
+              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Visión total sin conversión · Filtrado por período y moneda independiente en los desgloses.
+              </p>
+            </div>
+
+            <!-- Year & Month Filters -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                <select
+                  id="filterYear"
+                  aria-label="Filtrar por año"
+                  class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                >
+                  <option value="TODOS">Todos los años</option>
+                </select>
+              </div>
+              <div class="inline-flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
+                <select
+                  id="filterMonth"
+                  aria-label="Filtrar por mes"
+                  class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                >
+                  <option value="TODOS">Todos los meses</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Moneda para desgloses y movimientos:</span>
+            <div id="currencyTabs" class="flex flex-wrap items-center gap-1.5">
+              <!-- Dynamic currency pills -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 MAIN KPI CARDS ONLY: Total Bruto & Total Neto (BOTH ARS & USD, No Conversion) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Total Bruto Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Bruto</span>
+                <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                  <i data-lucide="receipt" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slate-400 uppercase">ARS</span>
+                  <p id="kpiBrutoARS" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">$ 0,00</p>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slate-400 uppercase">USD</span>
+                  <p id="kpiBrutoUSD" class="text-lg sm:text-xl font-bold text-slate-700 dark:text-slate-200 tracking-tight">US$ 0,00</p>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Total gastado antes de restar reintegros</p>
+            </div>
+
+            <!-- Prestamo / Reintegro nested inside Bruto card (ARS & USD) -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+              <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 mb-1">
+                <span class="w-5 h-5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 flex items-center justify-center shrink-0">
+                  <i data-lucide="hand-coins" class="w-3 h-3"></i>
+                </span>
+                <span class="text-[11px] font-bold uppercase tracking-wide">Prestado / Reintegrado</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-500 dark:text-slate-400">ARS</span>
+                <span id="kpiPrestamosARS" class="font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">$ 0,00</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-500 dark:text-slate-400">USD</span>
+                <span id="kpiPrestamosUSD" class="font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">US$ 0,00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Neto (Gasto Real) Card -->
+          <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 dark:from-indigo-600 dark:to-indigo-800 rounded-2xl border border-indigo-500/40 p-5 sm:p-6 shadow-sm text-white flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-indigo-100 uppercase tracking-wider">Total Neto (Gasto Real)</span>
+                <span class="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center">
+                  <i data-lucide="target" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-[11px] font-bold text-indigo-200 uppercase">ARS</span>
+                  <p id="kpiNetoARS" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">$ 0,00</p>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-[11px] font-bold text-indigo-200 uppercase">USD</span>
+                  <p id="kpiNetoUSD" class="text-lg sm:text-xl font-bold text-indigo-50 tracking-tight">US$ 0,00</p>
+                </div>
+              </div>
+              <p class="text-[11px] text-indigo-100/90 mt-2">Total Bruto menos Préstamo / Reintegro</p>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-indigo-100">
+              <span class="font-medium">Período visualizado</span>
+              <span id="kpiPeriodBadge" class="px-2.5 py-0.5 rounded-full bg-white/20 font-bold text-white">Dic 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- FULL-WIDTH STACKED SECTION 1: Consumo por Tarjeta de Crédito (y otros medios) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="credit-card" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                Consumo por Tarjeta de Crédito y Medios
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Desglose de bruto, reintegros y neto real por cada tarjeta y medio de pago</p>
+            </div>
+            <span id="cardSectionCurrency" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">ARS</span>
+          </div>
+          <div id="cardBars" class="space-y-4">
+            <!-- Dynamic full-width stacked bars -->
+          </div>
+        </div>
+
+        <!-- FULL-WIDTH STACKED SECTION 2: Consumo por Categoría y Subcategoría (indentado) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="layers" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                Consumo por Categoría y Subcategoría
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Visual unificada de gasto real neto · Subcategorías: <strong class="font-semibold text-slate-700 dark:text-slate-300">XX% en categoría (YY% global)</strong></p>
+            </div>
+            <span id="categorySectionCurrency" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">ARS</span>
+          </div>
+          <div id="categoryBars" class="divide-y divide-slate-100 dark:divide-slate-800">
+            <!-- Dynamic unified hierarchical category + indented subcategories -->
+          </div>
+        </div>
+
+        <!-- Movements List -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Movimientos registrados</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Ordenados del más reciente al más antiguo</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="btnOpenImportList"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors cursor-pointer shadow-sm"
+                >
+                  <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+                  Cargar Resumen de Tarjeta
+                </button>
+                <button
+                  id="btnLoadSamples"
+                  type="button"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
+                >
+                  Cargar ejemplos
+                </button>
+                <button
+                  id="btnClearAll"
+                  type="button"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors cursor-pointer"
+                >
+                  Limpiar todo
+                </button>
+              </div>
+            </div>
+
+            <!-- Filters Row -->
+            <div class="flex flex-wrap items-center gap-2">
+              <select
+                id="filterCategoria"
+                class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              >
+                <option value="TODAS">Todas las categorías</option>
+                <option value="Gastos Fijos">Gastos Fijos</option>
+                <option value="Recreativo">Recreativo</option>
+                <option value="Viajes">Viajes</option>
+              </select>
+
+              <select
+                id="filterMedio"
+                class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              >
+                <option value="TODOS">Todos los medios</option>
+                <option value="Credito">Crédito (Todas)</option>
+                <option value="BBVA Visa">↳ BBVA Visa</option>
+                <option value="Mercado Pago Master Card">↳ Mercado Pago Master Card</option>
+                <option value="BBVA Master Card">↳ BBVA Master Card</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Efectivo">Efectivo</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Responsive Table Wrapper -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  <th class="py-3 px-4">Fecha</th>
+                  <th class="py-3 px-4">Categoría / Detalle</th>
+                  <th class="py-3 px-4">Medio</th>
+                  <th class="py-3 px-4 text-right">Bruto</th>
+                  <th class="py-3 px-4 text-right">Préstamo</th>
+                  <th class="py-3 px-4 text-right">Neto Real</th>
+                  <th class="py-3 px-4 text-center w-12"></th>
+                </tr>
+              </thead>
+              <tbody id="movementsBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                <!-- Dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="hidden py-12 px-4 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No hay gastos para mostrar</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cargá un gasto desde el formulario o importá un resumen de tarjeta.</p>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: Cargar Resumen de Tarjeta -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full p-5 sm:p-6 my-8 animate-expand">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+            <i data-lucide="file-up" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Cargar Resumen de Tarjeta</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Subí un archivo (.csv, .txt, .pdf, .xlsx) o pegá líneas de tu resumen para previsualizar e importar.</p>
+          </div>
+        </div>
+        <button id="importModalClose" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Target Card & Currency -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div>
+          <label for="importTarjeta" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tarjeta de Crédito del resumen</label>
+          <select id="importTarjeta" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-900 dark:text-white">
+            <option value="BBVA Visa">BBVA Visa</option>
+            <option value="Mercado Pago Master Card">Mercado Pago Master Card</option>
+            <option value="BBVA Master Card">BBVA Master Card</option>
+          </select>
+        </div>
+        <div>
+          <label for="importMoneda" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Moneda por defecto</label>
+          <select id="importMoneda" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-900 dark:text-white">
+            <option value="ARS">Pesos - ARS ($)</option>
+            <option value="USD">Dolares - (US$)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- File Upload Zone -->
+      <label for="importFileInput" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-xl p-4 mb-4 cursor-pointer bg-slate-50/70 dark:bg-slate-800/40 transition-colors text-center">
+        <i data-lucide="upload-cloud" class="w-6 h-6 text-indigo-600 dark:text-indigo-400 mb-1.5"></i>
+        <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Hacé clic para subir un resumen (.csv, .txt, .pdf, .xlsx)</span>
+        <span id="importFileName" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">O pegá el texto directamente abajo</span>
+        <input id="importFileInput" type="file" accept=".csv,.txt,.pdf,.xlsx,.xls" class="hidden" />
+      </label>
+
+      <!-- Paste Area -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="importTextArea" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Texto / CSV del resumen</label>
+          <button id="btnLoadDemoStatement" type="button" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+            Cargar ejemplo de resumen BBVA
+          </button>
+        </div>
+        <textarea
+          id="importTextArea"
+          rows="4"
+          placeholder="Formato sugerido por línea:&#10;2026-12-10, PEDIDOSYA MARKET, 45200.50, Gastos Fijos, Alimentos&#10;2026-12-12, SHELLBOX, 82000, Recreativo, Otro"
+          class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        ></textarea>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <button
+          id="btnParseStatement"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 transition-colors cursor-pointer"
+        >
+          <i data-lucide="scan-search" class="w-4 h-4"></i>
+          Analizar / Previsualizar
+        </button>
+        <span id="importParseStatus" class="text-xs text-slate-500 dark:text-slate-400"></span>
+      </div>
+
+      <!-- Preview Table -->
+      <div id="importPreviewBox" class="hidden mb-4 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 dark:bg-slate-800 sticky top-0 text-[10px] uppercase text-slate-500 dark:text-slate-400">
+            <tr>
+              <th class="py-2 px-3">Fecha</th>
+              <th class="py-2 px-3">Descripción</th>
+              <th class="py-2 px-3">Categoría</th>
+              <th class="py-2 px-3 text-right">Monto</th>
+            </tr>
+          </thead>
+          <tbody id="importPreviewBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <button id="importModalCancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">
+          Cancelar
+        </button>
+        <button id="btnConfirmImport" type="button" disabled class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1.5">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          Importar movimientos
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-5 sm:p-6">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h4 class="text-base font-bold text-slate-900 dark:text-white">¿Eliminar todos los gastos?</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Esta acción borrará todos los registros guardados en este navegador.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button
+          id="modalCancel"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          id="modalConfirm"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors cursor-pointer"
+        >
+          Sí, borrar todo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  </div><!-- /#appWrapper -->
+
+  <script>
+    // =========================================================================
+    // SUPABASE CONFIGURATION
+    // =========================================================================
+    const SUPABASE_URL = 'https://mjlmdlbeiouzlirleshb.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_rtQ_Y7lyVlKn0dcAOKyVVQ_BWX7HlHE';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let authMode = 'login';
+
+    // App State
+    let expenses = [];
+    let selectedCurrency = 'ARS';
+    let filterYear = 'TODOS';
+    let filterMonth = 'TODOS';
+    let filterCategoria = 'TODAS';
+    let filterMedio = 'TODOS';
+    let parsedImportItems = [];
+
+    // =========================================================================
+    // CONFIGURATION & CONSTANTS
+    // =========================================================================
+    const STORAGE_KEY = 'control_gastos_neto_v3';
+    const THEME_KEY = 'control_gastos_theme';
+
+    const SUBCATEGORIES = {
+      'Gastos Fijos': ['Alquiler', 'Expensas', 'Seguros', 'Alimentos'],
+      'Recreativo': ['Comida', 'Actividades', 'Deportes', 'Otro'],
+      'Viajes': ['Pasajes', 'Hospedaje', 'Alquileres', 'Comida', 'Compras', 'Otro']
+    };
+
+    const CREDIT_CARDS = [
+      'BBVA Visa',
+      'Mercado Pago Master Card',
+      'BBVA Master Card'
+    ];
+
+    const CURRENCY_META = {
+      ARS: { label: 'Pesos - ARS ($)', short: 'ARS', symbol: '$', name: 'Pesos' },
+      USD: { label: 'Dolares - (US$)', short: 'USD', symbol: 'US$', name: 'Dólares' }
+    };
+
+    const CATEGORY_STYLES = {
+      'Gastos Fijos': { bar: 'bg-indigo-600 dark:bg-indigo-500', subBar: 'bg-indigo-400/80 dark:bg-indigo-500/60', badge: 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border-indigo-100 dark:border-indigo-900' },
+      'Recreativo': { bar: 'bg-amber-500', subBar: 'bg-amber-400/80 dark:bg-amber-500/60', badge: 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-100 dark:border-amber-900' },
+      'Viajes': { bar: 'bg-sky-500', subBar: 'bg-sky-400/80 dark:bg-sky-500/60', badge: 'bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border-sky-100 dark:border-sky-900' }
+    };
+
+    const PAYMENT_METHOD_STYLES = {
+      'BBVA Visa': { bar: 'bg-blue-600 dark:bg-blue-500', icon: 'credit-card' },
+      'BBVA Master Card': { bar: 'bg-orange-500', icon: 'credit-card' },
+      'Mercado Pago Master Card': { bar: 'bg-cyan-500', icon: 'credit-card' },
+      'Transferencia': { bar: 'bg-emerald-500', icon: 'arrow-left-right' },
+      'Efectivo': { bar: 'bg-slate-500', icon: 'banknote' }
+    };
+
+    const SAMPLE_DATA = [
+      {
+        id: 'sample-1',
+        fecha: '2026-12-18',
+        monto: 156842,
+        moneda: 'ARS',
+        medio: 'Credito',
+        tarjeta: 'BBVA Visa',
+        cuotas: 1,
+        prestamo: 0,
+        categoria: 'Gastos Fijos',
+        subcategoria: 'Alimentos',
+        descripcion: 'DLO*PedidosYa Market'
+      },
+      {
+        id: 'sample-2',
+        fecha: '2026-12-14',
+        monto: 97500,
+        moneda: 'ARS',
+        medio: 'Credito',
+        tarjeta: 'Mercado Pago Master Card',
+        cuotas: 1,
+        prestamo: 48750,
+        categoria: 'Recreativo',
+        subcategoria: 'Comida',
+        descripcion: 'Cena con amigos (mitad transferida)'
+      },
+      {
+        id: 'sample-3',
+        fecha: '2026-12-10',
+        monto: 280498.26,
+        moneda: 'ARS',
+        medio: 'Credito',
+        tarjeta: 'BBVA Visa',
+        cuotas: 6,
+        prestamo: 0,
+        categoria: 'Recreativo',
+        subcategoria: 'Deportes',
+        descripcion: 'PAYU*AR*ADIDAS'
+      },
+      {
+        id: 'sample-4',
+        fecha: '2026-12-05',
+        monto: 120000,
+        moneda: 'ARS',
+        medio: 'Transferencia',
+        tarjeta: '',
+        cuotas: 1,
+        prestamo: 0,
+        categoria: 'Gastos Fijos',
+        subcategoria: 'Expensas',
+        descripcion: 'Expensas del mes'
+      },
+      {
+        id: 'sample-5',
+        fecha: '2026-12-02',
+        monto: 185.50,
+        moneda: 'USD',
+        medio: 'Credito',
+        tarjeta: 'BBVA Master Card',
+        cuotas: 1,
+        prestamo: 0,
+        categoria: 'Viajes',
+        subcategoria: 'Hospedaje',
+        descripcion: 'Airbnb reserva escapada'
+      },
+      {
+        id: 'sample-6',
+        fecha: '2026-11-25',
+        monto: 609.89,
+        moneda: 'USD',
+        medio: 'Credito',
+        tarjeta: 'BBVA Visa',
+        cuotas: 1,
+        prestamo: 0,
+        categoria: 'Viajes',
+        subcategoria: 'Pasajes',
+        descripcion: 'UNITED AIR 0162160705283'
+      },
+      {
+        id: 'sample-7',
+        fecha: '2026-11-19',
+        monto: 67.82,
+        moneda: 'USD',
+        medio: 'Credito',
+        tarjeta: 'BBVA Visa',
+        cuotas: 1,
+        prestamo: 0,
+        categoria: 'Recreativo',
+        subcategoria: 'Deportes',
+        descripcion: 'GOOGLE *Hole19 G'
+      },
+      {
+        id: 'sample-8',
+        fecha: '2026-11-10',
+        monto: 100008.83,
+        moneda: 'ARS',
+        medio: 'Credito',
+        tarjeta: 'BBVA Master Card',
+        cuotas: 1,
+        prestamo: 0,
+        categoria: 'Gastos Fijos',
+        subcategoria: 'Alquiler',
+        descripcion: 'MERPAGO SHELLBOX'
+      }
+    ];
+
+    const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const MONTH_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+    // =========================================================================
+    // UTILITIES & HELPERS
+    // =========================================================================
+    function getTodayISO(offsetDays = 0) {
+      const d = new Date();
+      if (offsetDays) d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatMoney(amount, currency = 'ARS') {
+      const num = Number(amount) || 0;
+      const meta = CURRENCY_META[currency] || CURRENCY_META.ARS;
+      const formatted = Math.abs(num).toLocaleString('es-AR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return `${num < 0 ? '-' : ''}${meta.symbol} ${formatted}`;
+    }
+
+    function getNetAmount(item) {
+      return (Number(item.monto) || 0) - (Number(item.prestamo) || 0);
+    }
+
+    function formatDateShort(isoDate) {
+      if (!isoDate) return '—';
+      const [y, m, d] = isoDate.split('-');
+      if (!y || !m || !d) return isoDate;
+      const monthLabel = MONTH_SHORT[parseInt(m, 10) - 1] || m;
+      return `${d} ${monthLabel} ${y.slice(2)}`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colorClass = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+      toast.className = `animate-toast pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 ${colorClass}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    function detectMostRecentPeriod() {
+      if (!expenses.length) {
+        filterYear = 'TODOS';
+        filterMonth = 'TODOS';
+        return;
+      }
+      const periods = expenses
+        .map(e => (e.fecha || '').slice(0, 7))
+        .filter(p => /^\d{4}-\d{2}$/.test(p))
+        .sort();
+      if (!periods.length) {
+        filterYear = 'TODOS';
+        filterMonth = 'TODOS';
+        return;
+      }
+      const latest = periods[periods.length - 1];
+      const [y, m] = latest.split('-');
+      filterYear = y;
+      filterMonth = m;
+    }
+
+    function getFilteredByPeriod() {
+      return expenses.filter(e => {
+        if (!e.fecha) return filterYear === 'TODOS' && filterMonth === 'TODOS';
+        const [y, m] = e.fecha.split('-');
+        if (filterYear !== 'TODOS' && y !== filterYear) return false;
+        if (filterMonth !== 'TODOS' && m !== filterMonth) return false;
+        return true;
+      });
+    }
+
+    function updatePeriodSelectors() {
+      const yearSelect = document.getElementById('filterYear');
+      const monthSelect = document.getElementById('filterMonth');
+      if (!yearSelect || !monthSelect) return;
+
+      const years = [...new Set(expenses.map(e => (e.fecha || '').split('-')[0]).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+      yearSelect.innerHTML = `<option value="TODOS">Todos los años</option>` +
+        years.map(y => `<option value="${y}">${y}</option>`).join('');
+      if (filterYear !== 'TODOS' && !years.includes(filterYear)) filterYear = 'TODOS';
+      yearSelect.value = filterYear;
+
+      const monthsForYear = [...new Set(
+        expenses
+          .filter(e => filterYear === 'TODOS' || (e.fecha || '').startsWith(filterYear))
+          .map(e => (e.fecha || '').split('-')[1])
+          .filter(Boolean)
+      )].sort((a, b) => b.localeCompare(a));
+
+      monthSelect.innerHTML = `<option value="TODOS">Todos los meses</option>` +
+        monthsForYear.map(m => {
+          const idx = parseInt(m, 10) - 1;
+          return `<option value="${m}">${MONTH_NAMES[idx] || m}</option>`;
+        }).join('');
+      if (filterMonth !== 'TODOS' && !monthsForYear.includes(filterMonth)) filterMonth = 'TODOS';
+      monthSelect.value = filterMonth;
+    }
+
+    function getPeriodBadgeText() {
+      if (filterYear === 'TODOS' && filterMonth === 'TODOS') return 'Todo el historial';
+      if (filterYear !== 'TODOS' && filterMonth === 'TODOS') return `Año ${filterYear}`;
+      if (filterYear === 'TODOS' && filterMonth !== 'TODOS') return MONTH_NAMES[parseInt(filterMonth, 10) - 1] || filterMonth;
+      return `${MONTH_SHORT[parseInt(filterMonth, 10) - 1] || filterMonth} ${filterYear}`;
+    }
+
+    // =========================================================================
+    // STORAGE (SUPABASE)
+    // =========================================================================
+    async function loadExpenses() {
+      if (!currentUser) {
+        expenses = [];
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient
+          .from('gastos')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .order('fecha', { ascending: false });
+
+        if (error) {
+          console.error('Error loading from Supabase:', error);
+          showToast('Error al cargar gastos de la nube', 'error');
+          expenses = [];
+          return;
+        }
+        expenses = (data || []).map(row => ({
+          id: row.id,
+          fecha: row.fecha,
+          monto: Number(row.monto) || 0,
+          moneda: row.moneda || 'ARS',
+          medio: row.medio || 'Credito',
+          tarjeta: row.tarjeta || '',
+          cuotas: Number(row.cuotas) || 1,
+          prestamo: Number(row.prestamo) || 0,
+          categoria: row.categoria || 'Recreativo',
+          subcategoria: row.subcategoria || 'Otro',
+          descripcion: row.descripcion || ''
+        }));
+      } catch (e) {
+        console.error('Exception loading expenses:', e);
+        expenses = [];
+      }
+    }
+
+    function saveExpenses() {
+      // No-op: persistence is now handled directly via Supabase calls
+    }
+
+    async function insertExpenseCloud(item) {
+      if (!currentUser) return false;
+      const { error } = await supabaseClient
+        .from('gastos')
+        .insert([{ ...item, user_id: currentUser.id }]);
+      if (error) {
+        console.error('Error inserting into Supabase:', error);
+        showToast('No se pudo guardar en la nube', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    async function insertManyExpensesCloud(items) {
+      if (!currentUser || items.length === 0) return false;
+      const payload = items.map(item => ({ ...item, user_id: currentUser.id }));
+      const { error } = await supabaseClient
+        .from('gastos')
+        .insert(payload);
+      if (error) {
+        console.error('Error bulk inserting into Supabase:', error);
+        showToast('No se pudieron guardar los movimientos en la nube', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    async function deleteExpenseCloud(id) {
+      if (!currentUser) return false;
+      const { error } = await supabaseClient
+        .from('gastos')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', currentUser.id);
+      if (error) {
+        console.error('Error deleting from Supabase:', error);
+        showToast('No se pudo eliminar en la nube', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    async function clearAllExpensesCloud() {
+      if (!currentUser) return false;
+      const { error } = await supabaseClient
+        .from('gastos')
+        .delete()
+        .eq('user_id', currentUser.id);
+      if (error) {
+        console.error('Error clearing Supabase table:', error);
+        showToast('No se pudieron eliminar los datos en la nube', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // FORM LOGIC
+    // =========================================================================
+    const form = document.getElementById('expenseForm');
+    const inputMonto = document.getElementById('inputMonto');
+    const inputMoneda = document.getElementById('inputMoneda');
+    const inputMedio = document.getElementById('inputMedio');
+    const inputTarjeta = document.getElementById('inputTarjeta');
+    const inputCuotas = document.getElementById('inputCuotas');
+    const inputPrestamo = document.getElementById('inputPrestamo');
+    const inputCategoria = document.getElementById('inputCategoria');
+    const inputSubcategoria = document.getElementById('inputSubcategoria');
+    const inputDescripcion = document.getElementById('inputDescripcion');
+    const inputFecha = document.getElementById('inputFecha');
+    const creditCardFields = document.getElementById('creditCardFields');
+
+    function populateSubcategories() {
+      const cat = inputCategoria.value;
+      const subs = SUBCATEGORIES[cat] || [];
+      inputSubcategoria.innerHTML = subs
+        .map(sub => `<option value="${sub}">${sub}</option>`)
+        .join('');
+    }
+
+    function updateMonedaUI(selected) {
+      inputMoneda.value = selected;
+      const meta = CURRENCY_META[selected] || CURRENCY_META.ARS;
+      document.getElementById('montoPrefix').textContent = meta.symbol;
+      document.getElementById('prestamoPrefix').textContent = meta.symbol;
+
+      document.querySelectorAll('.moneda-btn').forEach(btn => {
+        const isActive = btn.dataset.moneda === selected;
+        if (isActive) {
+          btn.className = 'moneda-btn py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm';
+        } else {
+          btn.className = 'moneda-btn py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        }
+      });
+
+      updateFormPreview();
+    }
+
+    function updateMedioUI(selected) {
+      inputMedio.value = selected;
+      document.querySelectorAll('.medio-btn').forEach(btn => {
+        const isActive = btn.dataset.medio === selected;
+        if (isActive) {
+          btn.className = 'medio-btn px-2 py-2.5 rounded-xl text-xs font-semibold border transition-all flex flex-col items-center justify-center gap-1 bg-indigo-600 text-white border-indigo-600 shadow-sm cursor-pointer';
+        } else {
+          btn.className = 'medio-btn px-2 py-2.5 rounded-xl text-xs font-semibold border transition-all flex flex-col items-center justify-center gap-1 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer';
+        }
+      });
+
+      const isCredit = selected === 'Credito';
+      if (isCredit) {
+        creditCardFields.classList.remove('hidden');
+        inputTarjeta.disabled = false;
+        inputCuotas.disabled = false;
+      } else {
+        creditCardFields.classList.add('hidden');
+        inputTarjeta.disabled = true;
+        inputCuotas.disabled = true;
+        inputCuotas.value = '1';
+      }
+      updateFormPreview();
+    }
+
+    function updateFormPreview() {
+      const monto = parseFloat(inputMonto.value) || 0;
+      const prestamo = parseFloat(inputPrestamo.value) || 0;
+      const moneda = inputMoneda.value;
+      const cuotas = parseInt(inputCuotas.value, 10) || 1;
+      const neto = monto - prestamo;
+
+      document.getElementById('previewNeto').textContent = formatMoney(neto, moneda);
+
+      const previewCuotaRow = document.getElementById('previewCuotaRow');
+      const previewCuota = document.getElementById('previewCuota');
+      const previewCuotaLabel = document.getElementById('previewCuotaLabel');
+      if (inputMedio.value === 'Credito' && cuotas > 1 && monto > 0) {
+        previewCuotaRow.classList.remove('hidden');
+        previewCuotaLabel.textContent = `Con ${inputTarjeta.value}`;
+        previewCuota.textContent = `${cuotas}x de ${formatMoney(neto / cuotas, moneda)}`;
+      } else {
+        previewCuotaRow.classList.add('hidden');
+      }
+
+      const previewWarning = document.getElementById('previewWarning');
+      if (prestamo > monto && monto >= 0) {
+        previewWarning.classList.remove('hidden');
+      } else {
+        previewWarning.classList.add('hidden');
+      }
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const monto = parseFloat(inputMonto.value);
+      if (isNaN(monto) || monto <= 0) {
+        showToast('Ingresá un monto válido mayor a 0', 'error');
+        return;
+      }
+
+      const isCredit = inputMedio.value === 'Credito';
+      const newExpense = {
+        id: 'exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        fecha: inputFecha.value || getTodayISO(),
+        monto: monto,
+        moneda: inputMoneda.value,
+        medio: inputMedio.value,
+        tarjeta: isCredit ? inputTarjeta.value : '',
+        cuotas: isCredit ? (parseInt(inputCuotas.value, 10) || 1) : 1,
+        prestamo: parseFloat(inputPrestamo.value) || 0,
+        categoria: inputCategoria.value,
+        subcategoria: inputSubcategoria.value,
+        descripcion: inputDescripcion.value.trim()
+      };
+
+      const ok = await insertExpenseCloud(newExpense);
+      if (!ok) return;
+
+      expenses.unshift(newExpense);
+
+      // Auto-switch to the new transaction's period if it's newer than current
+      const [newY, newM] = (newExpense.fecha || '').split('-');
+      if (filterYear !== 'TODOS' && filterMonth !== 'TODOS') {
+        if (`${newY}-${newM}` > `${filterYear}-${filterMonth}`) {
+          filterYear = newY;
+          filterMonth = newM;
+        }
+      }
+      selectedCurrency = newExpense.moneda;
+
+      inputMonto.value = '';
+      inputPrestamo.value = '';
+      inputDescripcion.value = '';
+      inputCuotas.value = '1';
+      updateFormPreview();
+
+      renderAll();
+      showToast('Gasto guardado correctamente');
+      inputMonto.focus();
+    }
+
+    // =========================================================================
+    // RENDERING DASHBOARD & LIST
+    // =========================================================================
+    function renderCurrencyTabs() {
+      const container = document.getElementById('currencyTabs');
+      const periodItems = getFilteredByPeriod();
+      const counts = {};
+      periodItems.forEach(item => {
+        if (item.moneda === 'ARS' || item.moneda === 'USD') {
+          counts[item.moneda] = (counts[item.moneda] || 0) + 1;
+        }
+      });
+
+      const currenciesToShow = ['ARS', 'USD'];
+      container.innerHTML = currenciesToShow.map(code => {
+        const meta = CURRENCY_META[code];
+        const count = counts[code] || 0;
+        const active = selectedCurrency === code;
+        const badge = count > 0
+          ? `<span class="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${active ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}">${count}</span>`
+          : '';
+        return `
+          <button
+            type="button"
+            onclick="setCurrency('${code}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all inline-flex items-center cursor-pointer ${
+              active
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }"
+          >
+            ${meta.label}${badge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCurrency(code) {
+      selectedCurrency = code;
+      renderAll();
+    }
+
+    function renderKPIsAndBars() {
+      const periodItems = getFilteredByPeriod();
+
+      // Dual-currency totals for the 2 top KPI cards (NO conversion)
+      const arsItems = periodItems.filter(e => e.moneda === 'ARS');
+      const usdItems = periodItems.filter(e => e.moneda === 'USD');
+
+      const arsBruto = arsItems.reduce((acc, e) => acc + (Number(e.monto) || 0), 0);
+      const arsPrestamo = arsItems.reduce((acc, e) => acc + (Number(e.prestamo) || 0), 0);
+      const arsNeto = arsBruto - arsPrestamo;
+
+      const usdBruto = usdItems.reduce((acc, e) => acc + (Number(e.monto) || 0), 0);
+      const usdPrestamo = usdItems.reduce((acc, e) => acc + (Number(e.prestamo) || 0), 0);
+      const usdNeto = usdBruto - usdPrestamo;
+
+      document.getElementById('kpiBrutoARS').textContent = formatMoney(arsBruto, 'ARS');
+      document.getElementById('kpiBrutoUSD').textContent = formatMoney(usdBruto, 'USD');
+      document.getElementById('kpiPrestamosARS').textContent = arsPrestamo > 0
+        ? `-${formatMoney(arsPrestamo, 'ARS')}`
+        : formatMoney(0, 'ARS');
+      document.getElementById('kpiPrestamosUSD').textContent = usdPrestamo > 0
+        ? `-${formatMoney(usdPrestamo, 'USD')}`
+        : formatMoney(0, 'USD');
+      document.getElementById('kpiNetoARS').textContent = formatMoney(arsNeto, 'ARS');
+      document.getElementById('kpiNetoUSD').textContent = formatMoney(usdNeto, 'USD');
+      document.getElementById('kpiPeriodBadge').textContent = getPeriodBadgeText();
+
+      // Filtered by both period and selectedCurrency for the breakdowns below
+      const byCurr = periodItems.filter(e => e.moneda === selectedCurrency);
+
+      const currLabel = (CURRENCY_META[selectedCurrency] || CURRENCY_META.ARS).label;
+      document.getElementById('cardSectionCurrency').textContent = currLabel;
+      document.getElementById('categorySectionCurrency').textContent = currLabel;
+
+      // 1) FULL-WIDTH STACKED: Consumo por Tarjeta de Crédito y Medios
+      const cardBarsContainer = document.getElementById('cardBars');
+      const methodsOrder = [...CREDIT_CARDS, 'Transferencia', 'Efectivo'];
+      const methodStats = {};
+      methodsOrder.forEach(m => {
+        methodStats[m] = { count: 0, bruto: 0, prestamo: 0, neto: 0 };
+      });
+
+      byCurr.forEach(e => {
+        const key = e.medio === 'Credito' ? (e.tarjeta || 'BBVA Visa') : e.medio;
+        if (!methodStats[key]) methodStats[key] = { count: 0, bruto: 0, prestamo: 0, neto: 0 };
+        methodStats[key].count += 1;
+        methodStats[key].bruto += Number(e.monto) || 0;
+        methodStats[key].prestamo += Number(e.prestamo) || 0;
+        methodStats[key].neto += getNetAmount(e);
+      });
+
+      const totalNetForMethods = Math.max(
+        Object.values(methodStats).reduce((acc, s) => acc + Math.max(0, s.neto), 0),
+        0
+      );
+
+      // Ordenar en el dashboard de mayor a menor según lo gastado (neto real)
+      const sortedMethods = [...methodsOrder].sort((a, b) => {
+        const diff = (methodStats[b].neto || 0) - (methodStats[a].neto || 0);
+        if (diff !== 0) return diff;
+        return methodsOrder.indexOf(a) - methodsOrder.indexOf(b);
+      });
+
+      cardBarsContainer.innerHTML = sortedMethods.map(name => {
+        const st = methodStats[name];
+        const pct = totalNetForMethods > 0 ? Math.max(0, (st.neto / totalNetForMethods) * 100) : 0;
+        const style = PAYMENT_METHOD_STYLES[name] || { bar: 'bg-indigo-500', icon: 'credit-card' };
+        const isCard = CREDIT_CARDS.includes(name);
+
+        return `
+          <div class="p-3.5 rounded-xl border ${st.count > 0 ? 'border-slate-200 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/30' : 'border-slate-100 dark:border-slate-800/60 opacity-60'}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="${style.icon}" class="w-3.5 h-3.5 text-slate-600 dark:text-slate-300"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-bold text-slate-900 dark:text-white truncate">${name}</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isCard ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300' : 'bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">
+                      ${st.count} ${st.count === 1 ? 'consumo' : 'consumos'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-right">
+                <div class="hidden sm:block">
+                  <span class="block text-[10px] uppercase font-semibold text-slate-400">Bruto</span>
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">${formatMoney(st.bruto, selectedCurrency)}</span>
+                </div>
+                <div class="hidden sm:block">
+                  <span class="block text-[10px] uppercase font-semibold text-emerald-600/80 dark:text-emerald-400/80">Reintegro</span>
+                  <span class="text-xs font-semibold ${st.prestamo > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">
+                    ${st.prestamo > 0 ? '-' + formatMoney(st.prestamo, selectedCurrency) : '—'}
+                  </span>
+                </div>
+                <div>
+                  <span class="block text-[10px] uppercase font-semibold text-slate-400">Neto Real</span>
+                  <span class="text-sm font-extrabold text-slate-900 dark:text-white">${formatMoney(st.neto, selectedCurrency)}</span>
+                </div>
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 w-11 text-right">${pct.toFixed(1)}%</span>
+              </div>
+            </div>
+
+            <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${style.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2) FULL-WIDTH STACKED: Categoría y Subcategoría (indentadas)
+      const barsContainer = document.getElementById('categoryBars');
+      const categories = ['Gastos Fijos', 'Recreativo', 'Viajes'];
+      const catTotals = {};
+      const subTotals = {};
+
+      categories.forEach(c => {
+        catTotals[c] = 0;
+        subTotals[c] = {};
+        (SUBCATEGORIES[c] || []).forEach(sub => {
+          subTotals[c][sub] = 0;
+        });
+      });
+
+      byCurr.forEach(e => {
+        const net = getNetAmount(e);
+        if (catTotals[e.categoria] === undefined) {
+          catTotals[e.categoria] = 0;
+          subTotals[e.categoria] = {};
+        }
+        catTotals[e.categoria] += net;
+        subTotals[e.categoria][e.subcategoria] = (subTotals[e.categoria][e.subcategoria] || 0) + net;
+      });
+
+      const positiveTotal = Math.max(
+        categories.reduce((acc, c) => acc + Math.max(0, catTotals[c]), 0),
+        0
+      );
+
+      barsContainer.innerHTML = categories.map(cat => {
+        const val = catTotals[cat] || 0;
+        const pct = positiveTotal > 0 ? Math.max(0, (val / positiveTotal) * 100) : 0;
+        const style = CATEGORY_STYLES[cat];
+
+        const subEntries = Object.entries(subTotals[cat] || {})
+          .sort((a, b) => b[1] - a[1]);
+
+        const subRowsHTML = subEntries.map(([subName, subVal]) => {
+          const catPct = val > 0 ? Math.max(0, (subVal / val) * 100) : 0;
+          const globalPct = positiveTotal > 0 ? Math.max(0, (subVal / positiveTotal) * 100) : 0;
+          const hasValue = Math.abs(subVal) > 0;
+          return `
+            <div class="pl-5 sm:pl-8 pr-1 py-1.5 border-l-2 ${hasValue ? 'border-slate-300 dark:border-slate-600' : 'border-slate-100 dark:border-slate-800 opacity-55'} ml-2 sm:ml-3">
+              <div class="flex items-center justify-between text-xs mb-1 gap-2">
+                <span class="font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5 truncate">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0 ${hasValue ? style.bar : 'bg-slate-300 dark:bg-slate-700'}"></span>
+                  ${subName}
+                </span>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="font-semibold ${hasValue ? 'text-slate-800 dark:text-slate-100' : 'text-slate-400'}">${formatMoney(subVal, selectedCurrency)}</span>
+                  <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 w-24 text-right whitespace-nowrap">${catPct.toFixed(1)}% (${globalPct.toFixed(1)}%)</span>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${style.subBar} rounded-full transition-all duration-500" style="width: ${catPct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="py-4 first:pt-1 last:pb-1">
+            <!-- Category Header -->
+            <div class="flex items-center justify-between mb-2 gap-2">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold border ${style.badge}">
+                  ${cat}
+                </span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${formatMoney(val, selectedCurrency)}</span>
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 w-24 text-right">${pct.toFixed(1)}%</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+              <div class="h-full ${style.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+
+            <!-- Indented Subcategories -->
+            <div class="space-y-1.5">
+              ${subRowsHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderMovementsTable() {
+      const tbody = document.getElementById('movementsBody');
+      const emptyState = document.getElementById('emptyState');
+
+      const filtered = getFilteredByPeriod()
+        .filter(e => e.moneda === selectedCurrency)
+        .filter(e => filterCategoria === 'TODAS' || e.categoria === filterCategoria)
+        .filter(e => {
+          if (filterMedio === 'TODOS') return true;
+          if (filterMedio === 'Credito') return e.medio === 'Credito';
+          if (CREDIT_CARDS.includes(filterMedio)) return e.medio === 'Credito' && e.tarjeta === filterMedio;
+          return e.medio === filterMedio;
+        })
+        .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map(item => {
+        const style = CATEGORY_STYLES[item.categoria] || CATEGORY_STYLES['Recreativo'];
+        const neto = getNetAmount(item);
+
+        let medioHTML = '';
+        if (item.medio === 'Credito') {
+          const cardLabel = item.tarjeta || 'Tarjeta de Crédito';
+          const cuotasLabel = item.cuotas > 1 ? ` · ${item.cuotas} cuotas` : '';
+          medioHTML = `
+            <span class="inline-flex items-center px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900 text-[11px] font-semibold">
+              ${cardLabel}${cuotasLabel}
+            </span>
+          `;
+        } else {
+          medioHTML = `
+            <span class="inline-flex items-center px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-semibold">
+              ${item.medio}
+            </span>
+          `;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="py-3 px-4 text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              ${formatDateShort(item.fecha)}
+            </td>
+            <td class="py-3 px-4">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${style.badge}">
+                  ${item.categoria}
+                </span>
+                <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${item.subcategoria}</span>
+              </div>
+              ${item.descripcion ? `<p class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[220px]" title="${item.descripcion}">${item.descripcion}</p>` : ''}
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              ${medioHTML}
+            </td>
+            <td class="py-3 px-4 text-right text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
+              ${formatMoney(item.monto, item.moneda)}
+            </td>
+            <td class="py-3 px-4 text-right text-xs font-semibold whitespace-nowrap">
+              ${item.prestamo > 0
+                ? `<span class="text-emerald-600 dark:text-emerald-400">-${formatMoney(item.prestamo, item.moneda)}</span>`
+                : `<span class="text-slate-300 dark:text-slate-600">—</span>`
+              }
+            </td>
+            <td class="py-3 px-4 text-right text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white whitespace-nowrap">
+              ${formatMoney(neto, item.moneda)}
+            </td>
+            <td class="py-3 px-4 text-center">
+              <button
+                type="button"
+                onclick="deleteExpense('${item.id}')"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
+                title="Eliminar gasto"
+              >
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+    async function deleteExpense(id) {
+      const ok = await deleteExpenseCloud(id);
+      if (!ok) return;
+      expenses = expenses.filter(e => e.id !== id);
+      renderAll();
+      showToast('Movimiento eliminado');
+    }
+
+    function renderAll() {
+      updatePeriodSelectors();
+      renderCurrencyTabs();
+      renderKPIsAndBars();
+      renderMovementsTable();
+    }
+
+    // =========================================================================
+    // IMPORT STATEMENT MODAL LOGIC
+    // =========================================================================
+    const importModal = document.getElementById('importModal');
+    const importTextArea = document.getElementById('importTextArea');
+    const importFileInput = document.getElementById('importFileInput');
+    const importFileName = document.getElementById('importFileName');
+    const importTarjeta = document.getElementById('importTarjeta');
+    const importMoneda = document.getElementById('importMoneda');
+    const importPreviewBox = document.getElementById('importPreviewBox');
+    const importPreviewBody = document.getElementById('importPreviewBody');
+    const importParseStatus = document.getElementById('importParseStatus');
+    const btnConfirmImport = document.getElementById('btnConfirmImport');
+
+    function openImportModal() {
+      parsedImportItems = [];
+      importPreviewBox.classList.add('hidden');
+      btnConfirmImport.disabled = true;
+      importParseStatus.textContent = '';
+      importModal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeImportModal() {
+      importModal.classList.add('hidden');
+    }
+
+    function guessCategory(desc) {
+      const d = (desc || '').toUpperCase();
+      if (d.includes('UNITED') || d.includes('AEROLINEAS') || d.includes('DESPEGAR') || d.includes('AIR')) {
+        return { categoria: 'Viajes', subcategoria: 'Pasajes' };
+      }
+      if (d.includes('HOTEL') || d.includes('HILTON') || d.includes('AIRBNB')) {
+        return { categoria: 'Viajes', subcategoria: 'Hospedaje' };
+      }
+      if (d.includes('PEDIDOSYA') || d.includes('MARKET') || d.includes('ALIMENTOS') || d.includes('RAPPI')) {
+        return { categoria: 'Gastos Fijos', subcategoria: 'Alimentos' };
+      }
+      if (d.includes('EXPENSA')) return { categoria: 'Gastos Fijos', subcategoria: 'Expensas' };
+      if (d.includes('SEGURO')) return { categoria: 'Gastos Fijos', subcategoria: 'Seguros' };
+      if (d.includes('ALQUILER')) return { categoria: 'Gastos Fijos', subcategoria: 'Alquiler' };
+      if (d.includes('ADIDAS') || d.includes('PUMA') || d.includes('HOLE19') || d.includes('GOLF')) {
+        return { categoria: 'Recreativo', subcategoria: 'Deportes' };
+      }
+      if (d.includes('PIZZ') || d.includes('CAFE') || d.includes('GRILL') || d.includes('DEAN DENNYS')) {
+        return { categoria: 'Recreativo', subcategoria: 'Comida' };
+      }
+      return { categoria: 'Recreativo', subcategoria: 'Otro' };
+    }
+
+    function parseStatementText() {
+      const raw = importTextArea.value.trim();
+      if (!raw) {
+        importParseStatus.textContent = 'Pegá líneas de tu resumen o subí un archivo.';
+        importPreviewBox.classList.add('hidden');
+        btnConfirmImport.disabled = true;
+        return;
+      }
+
+      const tarjeta = importTarjeta.value;
+      const defaultMoneda = importMoneda.value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const results = [];
+
+      lines.forEach((line, idx) => {
+        // Support CSV / semicolon / tab separated lines
+        const parts = line.split(/[;\t,]+/).map(p => p.trim()).filter(Boolean);
+        if (parts.length < 2) return;
+
+        // Skip header row
+        if (parts[0].toLowerCase().includes('fecha') && parts[1].toLowerCase().includes('desc')) return;
+
+        // Try to detect date, description, amount
+        let fecha = getTodayISO();
+        let desc = parts[0];
+        let monto = NaN;
+        let cat = '';
+        let sub = '';
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(parts[0]) || /^\d{2}\/\d{2}\/\d{2,4}$/.test(parts[0])) {
+          if (parts[0].includes('/')) {
+            const [d, m, y] = parts[0].split('/');
+            const fullY = y.length === 2 ? `20${y}` : y;
+            fecha = `${fullY}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+          } else {
+            fecha = parts[0];
+          }
+          desc = parts[1] || 'Consumo tarjeta';
+          monto = parseFloat((parts[2] || '').replace(/\./g, '').replace(',', '.'));
+          if (isNaN(monto)) monto = parseFloat(parts[2]);
+          if (parts[3]) cat = parts[3];
+          if (parts[4]) sub = parts[4];
+        } else {
+          desc = parts[0];
+          monto = parseFloat((parts[1] || '').replace(/[^\d.-]/g, ''));
+        }
+
+        if (isNaN(monto) || monto <= 0) return;
+
+        const guessed = guessCategory(desc);
+        const finalCat = SUBCATEGORIES[cat] ? cat : guessed.categoria;
+        const finalSub = (SUBCATEGORIES[finalCat] && SUBCATEGORIES[finalCat].includes(sub)) ? sub : guessed.subcategoria;
+
+        results.push({
+          id: `imp-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+          fecha,
+          descripcion: desc,
+          monto,
+          moneda: defaultMoneda,
+          medio: 'Credito',
+          tarjeta,
+          cuotas: 1,
+          prestamo: 0,
+          categoria: finalCat,
+          subcategoria: finalSub
+        });
+      });
+
+      parsedImportItems = results;
+      if (results.length === 0) {
+        importPreviewBox.classList.add('hidden');
+        btnConfirmImport.disabled = true;
+        importParseStatus.textContent = 'No se detectaron movimientos válidos.';
+        return;
+      }
+
+      importPreviewBody.innerHTML = results.map(r => `
+        <tr class="text-slate-700 dark:text-slate-200">
+          <td class="py-1.5 px-3 whitespace-nowrap">${formatDateShort(r.fecha)}</td>
+          <td class="py-1.5 px-3 truncate max-w-[180px]">${r.descripcion}</td>
+          <td class="py-1.5 px-3 whitespace-nowrap text-[11px]">${r.categoria} / ${r.subcategoria}</td>
+          <td class="py-1.5 px-3 text-right font-bold whitespace-nowrap">${formatMoney(r.monto, r.moneda)}</td>
+        </tr>
+      `).join('');
+
+      importPreviewBox.classList.remove('hidden');
+      btnConfirmImport.disabled = false;
+      importParseStatus.textContent = `${results.length} ${results.length === 1 ? 'movimiento detectado' : 'movimientos detectados'}`;
+    }
+    async function confirmImport() {
+      if (parsedImportItems.length === 0) return;
+      const ok = await insertManyExpensesCloud(parsedImportItems);
+      if (!ok) return;
+      expenses = [...parsedImportItems, ...expenses];
+      detectMostRecentPeriod();
+      selectedCurrency = importMoneda.value;
+      closeImportModal();
+      renderAll();
+      showToast(`Se importaron ${parsedImportItems.length} movimientos a ${importTarjeta.value}`);
+    }
+
+    // =========================================================================
+    // CSV EXPORT
+    // =========================================================================
+    function exportToCSV() {
+      if (expenses.length === 0) {
+        showToast('No hay gastos para exportar', 'error');
+        return;
+      }
+
+      const headers = ['Fecha', 'Moneda', 'Categoría', 'Subcategoría', 'Descripción', 'Medio', 'Tarjeta', 'Cuotas', 'Monto Bruto', 'Préstamo', 'Gasto Real Neto'];
+      const rows = expenses.map(e => [
+        e.fecha,
+        e.moneda,
+        e.categoria,
+        e.subcategoria,
+        `"${(e.descripcion || '').replace(/"/g, '""')}"`,
+        e.medio,
+        e.medio === 'Credito' ? `"${e.tarjeta || ''}"` : '',
+        e.medio === 'Credito' ? (e.cuotas || 1) : '',
+        e.monto,
+        e.prestamo || 0,
+        getNetAmount(e).toFixed(2)
+      ]);
+
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `analisis_gastos_${getTodayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado con éxito');
+    }
+
+    // =========================================================================
+    // MODAL HELPERS
+    // =========================================================================
+    const confirmModal = document.getElementById('confirmModal');
+
+    function openConfirmClear() {
+      confirmModal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeConfirmClear() {
+      confirmModal.classList.add('hidden');
+    }
+
+    document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
+
+    document.querySelectorAll('.moneda-btn').forEach(btn => {
+      btn.addEventListener('click', () => updateMonedaUI(btn.dataset.moneda));
+    });
+
+    document.querySelectorAll('.medio-btn').forEach(btn => {
+      btn.addEventListener('click', () => updateMedioUI(btn.dataset.medio));
+    });
+
+    inputCategoria.addEventListener('change', populateSubcategories);
+    inputMonto.addEventListener('input', updateFormPreview);
+    inputPrestamo.addEventListener('input', updateFormPreview);
+    inputTarjeta.addEventListener('change', updateFormPreview);
+    inputCuotas.addEventListener('change', updateFormPreview);
+    form.addEventListener('submit', handleFormSubmit);
+
+    document.getElementById('filterYear').addEventListener('change', e => {
+      filterYear = e.target.value;
+      filterMonth = 'TODOS';
+      renderAll();
+    });
+
+    document.getElementById('filterMonth').addEventListener('change', e => {
+      filterMonth = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterCategoria').addEventListener('change', e => {
+      filterCategoria = e.target.value;
+      renderMovementsTable();
+    });
+
+    document.getElementById('filterMedio').addEventListener('change', e => {
+      filterMedio = e.target.value;
+      renderMovementsTable();
+    });
+
+    // Import Modal Listeners
+    document.getElementById('btnOpenImportHeader').addEventListener('click', openImportModal);
+    document.getElementById('btnOpenImportList').addEventListener('click', openImportModal);
+    document.getElementById('importModalClose').addEventListener('click', closeImportModal);
+    document.getElementById('importModalCancel').addEventListener('click', closeImportModal);
+    document.getElementById('btnParseStatement').addEventListener('click', parseStatementText);
+    document.getElementById('btnConfirmImport').addEventListener('click', confirmImport);
+
+    document.getElementById('btnLoadDemoStatement').addEventListener('click', () => {
+      importTextArea.value = [
+        `${getTodayISO(-1)}, PEDIDOSYA*DEAN DENNYS, 26043, Recreativo, Comida`,
+        `${getTodayISO(-3)}, MERPAGO SHELLBOX, 82010.04, Gastos Fijos, Alquiler`,
+        `${getTodayISO(-5)}, HILTON PILAR, 51842.98, Viajes, Hospedaje`,
+        `${getTodayISO(-7)}, CENTRAL DE ALIMENTOS, 35645.33, Gastos Fijos, Alimentos`
+      ].join('\n');
+      parseStatementText();
+    });
+
+    importFileInput.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      importFileName.textContent = `Archivo seleccionado: ${file.name}`;
+      if (file.name.endsWith('.csv') || file.name.endsWith('.txt')) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          importTextArea.value = ev.target?.result || '';
+          parseStatementText();
+        };
+        reader.readAsText(file);
+      } else {
+        importParseStatus.textContent = 'Para PDF/Excel, pegá el texto copiado del resumen abajo o probá el ejemplo.';
+      }
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', exportToCSV);
+    document.getElementById('btnLoadSamples').addEventListener('click', async () => {
+      const existingIds = new Set(expenses.map(e => e.id));
+      const freshSamples = SAMPLE_DATA
+        .filter(s => !existingIds.has(s.id))
+        .map(s => ({ ...s, id: `sample-${currentUser.id.slice(0, 6)}-${s.id}` }));
+      if (freshSamples.length === 0) {
+        showToast('Los ejemplos ya están cargados', 'info');
+        return;
+      }
+      const ok = await insertManyExpensesCloud(freshSamples);
+      if (!ok) return;
+      expenses = [...freshSamples, ...expenses];
+      detectMostRecentPeriod();
+      renderAll();
+      showToast('Ejemplos cargados');
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', openConfirmClear);
+    document.getElementById('modalCancel').addEventListener('click', closeConfirmClear);
+    document.getElementById('modalConfirm').addEventListener('click', async () => {
+      const ok = await clearAllExpensesCloud();
+      if (!ok) return;
+      expenses = [];
+      filterYear = 'TODOS';
+      filterMonth = 'TODOS';
+      closeConfirmClear();
+      renderAll();
+      showToast('Todos los gastos fueron eliminados');
+    });
+
+    // =========================================================================
+    // AUTH UI & SESSION MANAGEMENT
+    // =========================================================================
+    const authScreen = document.getElementById('authScreen');
+    const appWrapper = document.getElementById('appWrapper');
+    const authForm = document.getElementById('authForm');
+    const authEmail = document.getElementById('authEmail');
+    const authPassword = document.getElementById('authPassword');
+    const authError = document.getElementById('authError');
+    const authMessage = document.getElementById('authMessage');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const authTabLogin = document.getElementById('authTabLogin');
+    const authTabRegister = document.getElementById('authTabRegister');
+    const userEmailBadge = document.getElementById('userEmailBadge');
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      authError.classList.add('hidden');
+      authMessage.classList.add('hidden');
+      if (mode === 'login') {
+        authTabLogin.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm';
+        authTabRegister.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        authSubmitBtn.textContent = 'Ingresar';
+      } else {
+        authTabRegister.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm';
+        authTabLogin.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        authSubmitBtn.textContent = 'Crear cuenta';
+      }
+    }
+
+    authTabLogin.addEventListener('click', () => setAuthMode('login'));
+    authTabRegister.addEventListener('click', () => setAuthMode('register'));
+
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.classList.add('hidden');
+      authMessage.classList.add('hidden');
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+      authSubmitBtn.disabled = true;
+
+      try {
+        if (authMode === 'login') {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await onSignedIn(data.user);
+        } else {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) throw error;
+          if (data.session && data.user) {
+            await onSignedIn(data.user);
+          } else {
+            authMessage.textContent = '¡Cuenta creada! Revisá tu email para confirmarla y luego iniciá sesión.';
+            authMessage.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        authError.textContent = err.message || 'Error de autenticación';
+        authError.classList.remove('hidden');
+      } finally {
+        authSubmitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      expenses = [];
+      appWrapper.classList.add('hidden');
+      authScreen.classList.remove('hidden');
+      authPassword.value = '';
+      lucide.createIcons();
+    });
+
+    async function onSignedIn(user) {
+      currentUser = user;
+      userEmailBadge.textContent = user.email || '';
+      userEmailBadge.title = user.email || '';
+      authScreen.classList.add('hidden');
+      appWrapper.classList.remove('hidden');
+
+      inputFecha.value = getTodayISO();
+      populateSubcategories();
+      await loadExpenses();
+      detectMostRecentPeriod();
+      updateMonedaUI('ARS');
+      updateMedioUI('Credito');
+      renderAll();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      lucide.createIcons();
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session?.user) {
+        await onSignedIn(session.user);
+      } else {
+        authScreen.classList.remove('hidden');
+        appWrapper.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
