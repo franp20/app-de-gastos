@@ -169,15 +169,15 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-      <!-- LEFT COLUMN: Quick Expense Form -->
+      <!-- LEFT COLUMN: Quick Expense Form (Create & Edit) -->
       <section class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+        <div id="expenseFormCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 transition-all">
           <div class="flex items-center justify-between mb-5">
-            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
-              Cargar nuevo gasto
+            <h2 id="formHeading" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i id="formHeadingIcon" data-lucide="plus-circle" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+              <span id="formHeadingText">Cargar nuevo gasto</span>
             </h2>
-            <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Rápido</span>
+            <span id="formBadge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Rápido</span>
           </div>
 
           <form id="expenseForm" class="space-y-4">
@@ -376,21 +376,32 @@
               </div>
             </div>
 
-            <!-- Submit Button -->
-            <button
-              type="submit"
-              class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-500/20 transition-all cursor-pointer flex items-center justify-center gap-2"
-            >
-              <i data-lucide="save" class="w-4 h-4"></i>
-              Guardar gasto
-            </button>
+            <!-- Submit Button + Cancel Edit -->
+            <div class="flex flex-col gap-2">
+              <button
+                id="btnSubmitExpense"
+                type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-500/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span id="btnSubmitExpenseText">Guardar gasto</span>
+              </button>
+              <button
+                id="btnCancelEdit"
+                type="button"
+                class="hidden w-full py-2 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all cursor-pointer"
+              >
+                Cancelar edición
+              </button>
+            </div>
           </form>
         </div>
       </section>
 
-      <!-- RIGHT COLUMN: Dashboard & Movements -->
+      <!-- RIGHT COLUMN: Dashboard Tabs (Mensual / Historial / Futuro) -->
       <section class="lg:col-span-7 xl:col-span-8 space-y-6">
-        <!-- Dashboard Title + Year/Month Filters + Independent Currency Switcher (No Conversion) -->
+
+        <!-- Dashboard Header + View Mode Switcher -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col gap-3.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -399,236 +410,423 @@
                 Análisis de Gastos
               </h2>
               <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Visión total sin conversión · Filtrado por período y moneda independiente en los desgloses.
+                Visión mensual real, historial mes a mes y proyección futura.
               </p>
             </div>
 
-            <!-- Year & Month Filters -->
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
-                <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
-                <select
-                  id="filterYear"
-                  aria-label="Filtrar por año"
-                  class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
-                >
-                  <option value="TODOS">Todos los años</option>
-                </select>
-              </div>
-              <div class="inline-flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
-                <select
-                  id="filterMonth"
-                  aria-label="Filtrar por mes"
-                  class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
-                >
-                  <option value="TODOS">Todos los meses</option>
-                </select>
-              </div>
+            <!-- 3 Dashboard Tabs: Mensual | Historial | Futuro -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 self-start sm:self-auto">
+              <button
+                id="tabBtnMensual"
+                type="button"
+                onclick="setDashboardTab('mensual')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm"
+              >
+                Mensual
+              </button>
+              <button
+                id="tabBtnHistorial"
+                type="button"
+                onclick="setDashboardTab('historial')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              >
+                Historial
+              </button>
+              <button
+                id="tabBtnFuturo"
+                type="button"
+                onclick="setDashboardTab('futuro')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              >
+                Futuro
+              </button>
             </div>
           </div>
 
-          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Moneda para desgloses y movimientos:</span>
-            <div id="currencyTabs" class="flex flex-wrap items-center gap-1.5">
-              <!-- Dynamic currency pills -->
-            </div>
-          </div>
-        </div>
-
-        <!-- 2 MAIN KPI CARDS ONLY: Total Bruto & Total Neto (BOTH ARS & USD, No Conversion) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Total Bruto Card -->
-          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Bruto</span>
-                <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
-                  <i data-lucide="receipt" class="w-4 h-4"></i>
-                </span>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-baseline justify-between gap-2">
-                  <span class="text-[11px] font-bold text-slate-400 uppercase">ARS</span>
-                  <p id="kpiBrutoARS" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">$ 0,00</p>
-                </div>
-                <div class="flex items-baseline justify-between gap-2">
-                  <span class="text-[11px] font-bold text-slate-400 uppercase">USD</span>
-                  <p id="kpiBrutoUSD" class="text-lg sm:text-xl font-bold text-slate-700 dark:text-slate-200 tracking-tight">US$ 0,00</p>
-                </div>
-              </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Total gastado antes de restar reintegros</p>
-            </div>
-
-            <!-- Prestamo / Reintegro nested inside Bruto card (ARS & USD) -->
-            <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
-              <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 mb-1">
-                <span class="w-5 h-5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 flex items-center justify-center shrink-0">
-                  <i data-lucide="hand-coins" class="w-3 h-3"></i>
-                </span>
-                <span class="text-[11px] font-bold uppercase tracking-wide">Prestado / Reintegrado</span>
-              </div>
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold text-slate-500 dark:text-slate-400">ARS</span>
-                <span id="kpiPrestamosARS" class="font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">$ 0,00</span>
-              </div>
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold text-slate-500 dark:text-slate-400">USD</span>
-                <span id="kpiPrestamosUSD" class="font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">US$ 0,00</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Total Neto (Gasto Real) Card -->
-          <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 dark:from-indigo-600 dark:to-indigo-800 rounded-2xl border border-indigo-500/40 p-5 sm:p-6 shadow-sm text-white flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-bold text-indigo-100 uppercase tracking-wider">Total Neto (Gasto Real)</span>
-                <span class="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center">
-                  <i data-lucide="target" class="w-4 h-4"></i>
-                </span>
-              </div>
-              <div class="space-y-1.5">
-                <div class="flex items-baseline justify-between gap-2">
-                  <span class="text-[11px] font-bold text-indigo-200 uppercase">ARS</span>
-                  <p id="kpiNetoARS" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">$ 0,00</p>
-                </div>
-                <div class="flex items-baseline justify-between gap-2">
-                  <span class="text-[11px] font-bold text-indigo-200 uppercase">USD</span>
-                  <p id="kpiNetoUSD" class="text-lg sm:text-xl font-bold text-indigo-50 tracking-tight">US$ 0,00</p>
-                </div>
-              </div>
-              <p class="text-[11px] text-indigo-100/90 mt-2">Total Bruto menos Préstamo / Reintegro</p>
-            </div>
-
-            <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-indigo-100">
-              <span class="font-medium">Período visualizado</span>
-              <span id="kpiPeriodBadge" class="px-2.5 py-0.5 rounded-full bg-white/20 font-bold text-white">Dic 2026</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- FULL-WIDTH STACKED SECTION 1: Consumo por Tarjeta de Crédito (y otros medios) -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-            <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <i data-lucide="credit-card" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
-                Consumo por Tarjeta de Crédito y Medios
-              </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Desglose de bruto, reintegros y neto real por cada tarjeta y medio de pago</p>
-            </div>
-            <span id="cardSectionCurrency" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">ARS</span>
-          </div>
-          <div id="cardBars" class="space-y-4">
-            <!-- Dynamic full-width stacked bars -->
-          </div>
-        </div>
-
-        <!-- FULL-WIDTH STACKED SECTION 2: Consumo por Categoría y Subcategoría (indentado) -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-            <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <i data-lucide="layers" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
-                Consumo por Categoría y Subcategoría
-              </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Visual unificada de gasto real neto · Subcategorías: <strong class="font-semibold text-slate-700 dark:text-slate-300">XX% en categoría (YY% global)</strong></p>
-            </div>
-            <span id="categorySectionCurrency" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">ARS</span>
-          </div>
-          <div id="categoryBars" class="divide-y divide-slate-100 dark:divide-slate-800">
-            <!-- Dynamic unified hierarchical category + indented subcategories -->
-          </div>
-        </div>
-
-        <!-- Movements List -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-          <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col gap-3">
+          <!-- Mensual Controls (Year/Month + Currency Tabs) -->
+          <div id="mensualControls" class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Movimientos registrados</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Ordenados del más reciente al más antiguo</p>
-              </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button
-                  id="btnOpenImportList"
-                  type="button"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors cursor-pointer shadow-sm"
-                >
-                  <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
-                  Cargar Resumen de Tarjeta
-                </button>
-                <button
-                  id="btnLoadSamples"
-                  type="button"
-                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
-                >
-                  Cargar ejemplos
-                </button>
-                <button
-                  id="btnClearAll"
-                  type="button"
-                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors cursor-pointer"
-                >
-                  Limpiar todo
-                </button>
+                <div class="inline-flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                  <select
+                    id="filterYear"
+                    aria-label="Filtrar por año"
+                    class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                  >
+                    <option value="TODOS">Todos los años</option>
+                  </select>
+                </div>
+                <div class="inline-flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
+                  <select
+                    id="filterMonth"
+                    aria-label="Filtrar por mes"
+                    class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                  >
+                    <option value="TODOS">Todos los meses</option>
+                  </select>
+                </div>
+              </div>
+              <div id="currencyTabs" class="flex flex-wrap items-center gap-1.5">
+                <!-- Dynamic currency pills -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: MENSUAL (Existing Dashboard + Movements)                  -->
+        <!-- =============================================================== -->
+        <div id="viewMensual" class="space-y-6">
+          <!-- 2 MAIN KPI CARDS ONLY: Total Bruto & Total Neto (BOTH ARS & USD, No Conversion) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Total Bruto Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Bruto</span>
+                  <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                    <i data-lucide="receipt" class="w-4 h-4"></i>
+                  </span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase">ARS</span>
+                    <p id="kpiBrutoARS" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">$ 0,00</p>
+                  </div>
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase">USD</span>
+                    <p id="kpiBrutoUSD" class="text-lg sm:text-xl font-bold text-slate-700 dark:text-slate-200 tracking-tight">US$ 0,00</p>
+                  </div>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Total gastado antes de restar reintegros</p>
+              </div>
+
+              <!-- Prestamo / Reintegro nested inside Bruto card (ARS & USD) -->
+              <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 mb-1">
+                  <span class="w-5 h-5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 flex items-center justify-center shrink-0">
+                    <i data-lucide="hand-coins" class="w-3 h-3"></i>
+                  </span>
+                  <span class="text-[11px] font-bold uppercase tracking-wide">Prestado / Reintegrado</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-500 dark:text-slate-400">ARS</span>
+                  <span id="kpiPrestamosARS" class="font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">$ 0,00</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-500 dark:text-slate-400">USD</span>
+                  <span id="kpiPrestamosUSD" class="font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">US$ 0,00</span>
+                </div>
               </div>
             </div>
 
-            <!-- Filters Row -->
-            <div class="flex flex-wrap items-center gap-2">
-              <select
-                id="filterCategoria"
-                class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              >
-                <option value="TODAS">Todas las categorías</option>
-                <option value="Gastos Fijos">Gastos Fijos</option>
-                <option value="Recreativo">Recreativo</option>
-                <option value="Viajes">Viajes</option>
-              </select>
+            <!-- Total Neto (Gasto Real) Card -->
+            <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 dark:from-indigo-600 dark:to-indigo-800 rounded-2xl border border-indigo-500/40 p-5 sm:p-6 shadow-sm text-white flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold text-indigo-100 uppercase tracking-wider">Total Neto (Gasto Real)</span>
+                  <span class="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center">
+                    <i data-lucide="target" class="w-4 h-4"></i>
+                  </span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-[11px] font-bold text-indigo-200 uppercase">ARS</span>
+                    <p id="kpiNetoARS" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">$ 0,00</p>
+                  </div>
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-[11px] font-bold text-indigo-200 uppercase">USD</span>
+                    <p id="kpiNetoUSD" class="text-lg sm:text-xl font-bold text-indigo-50 tracking-tight">US$ 0,00</p>
+                  </div>
+                </div>
+                <p class="text-[11px] text-indigo-100/90 mt-2">Total Bruto menos Préstamo / Reintegro</p>
+              </div>
 
-              <select
-                id="filterMedio"
-                class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              >
-                <option value="TODOS">Todos los medios</option>
-                <option value="Credito">Crédito (Todas)</option>
-                <option value="BBVA Visa">↳ BBVA Visa</option>
-                <option value="Mercado Pago Master Card">↳ Mercado Pago Master Card</option>
-                <option value="BBVA Master Card">↳ BBVA Master Card</option>
-                <option value="Transferencia">Transferencia</option>
-                <option value="Efectivo">Efectivo</option>
-              </select>
+              <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-indigo-100">
+                <span class="font-medium">Período visualizado</span>
+                <span id="kpiPeriodBadge" class="px-2.5 py-0.5 rounded-full bg-white/20 font-bold text-white">Dic 2026</span>
+              </div>
             </div>
           </div>
 
-          <!-- Responsive Table Wrapper -->
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[680px]">
-              <thead>
-                <tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  <th class="py-3 px-4">Fecha</th>
-                  <th class="py-3 px-4">Categoría / Detalle</th>
-                  <th class="py-3 px-4">Medio</th>
-                  <th class="py-3 px-4 text-right">Bruto</th>
-                  <th class="py-3 px-4 text-right">Préstamo</th>
-                  <th class="py-3 px-4 text-right">Neto Real</th>
-                  <th class="py-3 px-4 text-center w-12"></th>
-                </tr>
-              </thead>
-              <tbody id="movementsBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
-                <!-- Dynamic rows -->
-              </tbody>
-            </table>
+          <!-- FULL-WIDTH STACKED SECTION 1: Consumo por Tarjeta de Crédito (y otros medios) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="credit-card" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                  Consumo por Tarjeta de Crédito y Medios
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Desglose de bruto, reintegros y neto real por cada tarjeta y medio de pago</p>
+              </div>
+              <span id="cardSectionCurrency" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">ARS</span>
+            </div>
+            <div id="cardBars" class="space-y-4">
+              <!-- Dynamic full-width stacked bars -->
+            </div>
           </div>
 
-          <!-- Empty State -->
-          <div id="emptyState" class="hidden py-12 px-4 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
-              <i data-lucide="inbox" class="w-6 h-6"></i>
+          <!-- FULL-WIDTH STACKED SECTION 2: Consumo por Categoría y Subcategoría (indentado) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="layers" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                  Consumo por Categoría y Subcategoría
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Visual unificada de gasto real neto · Subcategorías: <strong class="font-semibold text-slate-700 dark:text-slate-300">XX% en categoría (YY% global)</strong></p>
+              </div>
+              <span id="categorySectionCurrency" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">ARS</span>
             </div>
-            <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No hay gastos para mostrar</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cargá un gasto desde el formulario o importá un resumen de tarjeta.</p>
+            <div id="categoryBars" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Dynamic unified hierarchical category + indented subcategories -->
+            </div>
+          </div>
+
+          <!-- Movements List -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Movimientos registrados</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Ordenados del más reciente al más antiguo</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    id="btnOpenImportList"
+                    type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors cursor-pointer shadow-sm"
+                  >
+                    <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+                    Cargar Resumen de Tarjeta
+                  </button>
+                  <button
+                    id="btnLoadSamples"
+                    type="button"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
+                  >
+                    Cargar ejemplos
+                  </button>
+                  <button
+                    id="btnClearAll"
+                    type="button"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors cursor-pointer"
+                  >
+                    Limpiar todo
+                  </button>
+                </div>
+              </div>
+
+              <!-- Filters Row -->
+              <div class="flex flex-wrap items-center gap-2">
+                <select
+                  id="filterCategoria"
+                  class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                >
+                  <option value="TODAS">Todas las categorías</option>
+                  <option value="Gastos Fijos">Gastos Fijos</option>
+                  <option value="Recreativo">Recreativo</option>
+                  <option value="Viajes">Viajes</option>
+                </select>
+
+                <select
+                  id="filterMedio"
+                  class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                >
+                  <option value="TODOS">Todos los medios</option>
+                  <option value="Credito">Crédito (Todas)</option>
+                  <option value="BBVA Visa">↳ BBVA Visa</option>
+                  <option value="Mercado Pago Master Card">↳ Mercado Pago Master Card</option>
+                  <option value="BBVA Master Card">↳ BBVA Master Card</option>
+                  <option value="Transferencia">Transferencia</option>
+                  <option value="Efectivo">Efectivo</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Responsive Table Wrapper -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[700px]">
+                <thead>
+                  <tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    <th class="py-3 px-4">Fecha</th>
+                    <th class="py-3 px-4">Categoría / Detalle</th>
+                    <th class="py-3 px-4">Medio</th>
+                    <th class="py-3 px-4 text-right">Bruto</th>
+                    <th class="py-3 px-4 text-right">Préstamo</th>
+                    <th class="py-3 px-4 text-right">Neto Real</th>
+                    <th class="py-3 px-4 text-center w-20">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="movementsBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                  <!-- Dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden py-12 px-4 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="inbox" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No hay gastos para mostrar</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cargá un gasto desde el formulario o importá un resumen de tarjeta.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: HISTORIAL (Mes a mes real)                               -->
+        <!-- =============================================================== -->
+        <div id="viewHistorial" class="hidden space-y-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="history" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                  Historial Real Mes a Mes
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Comparativa de tus gastos reales netos efectivamente registrados (ARS y USD por separado)</p>
+              </div>
+            </div>
+            <div id="historyContent" class="space-y-4">
+              <!-- Dynamic history -->
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: FUTURO (Proyección: Cuotas + Gastos Fijos Programados)   -->
+        <!-- =============================================================== -->
+        <div id="viewFuturo" class="hidden space-y-6">
+          <!-- Gráfico de Barras Verticales Apiladas por Categoría (% del mes) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="bar-chart-2" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                  Proyección 12 Meses por Categoría (% del mes)
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Composición porcentual mensual de cuotas + gastos fijos programados (ARS)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+                <span class="inline-flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-indigo-600 dark:bg-indigo-500"></span>Gastos Fijos
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Recreativo
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-300">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>Viajes
+                </span>
+              </div>
+            </div>
+            <div id="futureStackedChart" class="overflow-x-auto pb-2">
+              <!-- Dynamic vertical stacked bars -->
+            </div>
+          </div>
+
+          <!-- Programar Gasto Fijo (Desplegable cerrado por default) -->
+          <details id="scheduledDetails" class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <summary class="list-none p-5 sm:p-6 flex items-center justify-between gap-3 cursor-pointer select-none hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Programar Gasto Fijo / Estimado</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Alquiler, expensas, servicios, comida o nafta aproximada</p>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                <span>Abrir</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 group-open:rotate-180"></i>
+              </span>
+            </summary>
+
+            <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <form id="scheduledForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-5">
+                  <label for="schedDesc" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Descripción *</label>
+                  <input id="schedDesc" type="text" required placeholder="Ej: Alquiler, Expensas, Nafta" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white" />
+                </div>
+                <div class="sm:col-span-4">
+                  <label for="schedMonto" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Monto estimado *</label>
+                  <input id="schedMonto" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="schedMoneda" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Moneda</label>
+                  <select id="schedMoneda" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                    <option value="ARS">ARS ($)</option>
+                    <option value="USD">USD (US$)</option>
+                  </select>
+                </div>
+
+                <div class="sm:col-span-4">
+                  <label for="schedMedio" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Medio</label>
+                  <select id="schedMedio" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-white">
+                    <option value="Transferencia">Transferencia</option>
+                    <option value="Credito">Crédito</option>
+                    <option value="Efectivo">Efectivo</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-4">
+                  <label for="schedCategoria" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Categoría</label>
+                  <select id="schedCategoria" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-white">
+                    <option value="Gastos Fijos">Gastos Fijos</option>
+                    <option value="Recreativo">Recreativo</option>
+                    <option value="Viajes">Viajes</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-4">
+                  <label for="schedSubcategoria" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Subcategoría</label>
+                  <select id="schedSubcategoria" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-white">
+                    <!-- Dynamic -->
+                  </select>
+                </div>
+
+                <div class="sm:col-span-4">
+                  <label for="schedMesInicio" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Mes Inicio *</label>
+                  <input id="schedMesInicio" type="month" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white" />
+                </div>
+                <div class="sm:col-span-4">
+                  <label for="schedMesFin" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Mes Fin (opcional)</label>
+                  <input id="schedMesFin" type="month" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white" />
+                </div>
+                <div class="sm:col-span-4 flex items-end">
+                  <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Programar gasto
+                  </button>
+                </div>
+              </form>
+            </div>
+          </details>
+
+          <!-- Lista de Gastos Fijos Programados -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+              <i data-lucide="repeat" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+              Gastos Fijos Programados
+            </h3>
+            <div id="scheduledList" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <!-- Dynamic -->
+            </div>
+          </div>
+
+          <!-- Proyección Próximos 12 Meses (Cuotas + Programados) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+            <div class="mb-4">
+              <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                Proyección Próximos 12 Meses
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Suma automáticamente tus **gastos en cuotas** cargados + tus **gastos fijos programados**.</p>
+            </div>
+            <div id="projectionContent" class="space-y-3">
+              <!-- Dynamic -->
+            </div>
           </div>
         </div>
 
@@ -786,6 +984,9 @@
 
     // App State
     let expenses = [];
+    let scheduledExpenses = [];
+    let editingExpenseId = null;
+    let activeDashboardTab = 'mensual';
     let selectedCurrency = 'ARS';
     let filterYear = 'TODOS';
     let filterMonth = 'TODOS';
@@ -831,110 +1032,14 @@
     };
 
     const SAMPLE_DATA = [
-      {
-        id: 'sample-1',
-        fecha: '2026-12-18',
-        monto: 156842,
-        moneda: 'ARS',
-        medio: 'Credito',
-        tarjeta: 'BBVA Visa',
-        cuotas: 1,
-        prestamo: 0,
-        categoria: 'Gastos Fijos',
-        subcategoria: 'Alimentos',
-        descripcion: 'DLO*PedidosYa Market'
-      },
-      {
-        id: 'sample-2',
-        fecha: '2026-12-14',
-        monto: 97500,
-        moneda: 'ARS',
-        medio: 'Credito',
-        tarjeta: 'Mercado Pago Master Card',
-        cuotas: 1,
-        prestamo: 48750,
-        categoria: 'Recreativo',
-        subcategoria: 'Comida',
-        descripcion: 'Cena con amigos (mitad transferida)'
-      },
-      {
-        id: 'sample-3',
-        fecha: '2026-12-10',
-        monto: 280498.26,
-        moneda: 'ARS',
-        medio: 'Credito',
-        tarjeta: 'BBVA Visa',
-        cuotas: 6,
-        prestamo: 0,
-        categoria: 'Recreativo',
-        subcategoria: 'Deportes',
-        descripcion: 'PAYU*AR*ADIDAS'
-      },
-      {
-        id: 'sample-4',
-        fecha: '2026-12-05',
-        monto: 120000,
-        moneda: 'ARS',
-        medio: 'Transferencia',
-        tarjeta: '',
-        cuotas: 1,
-        prestamo: 0,
-        categoria: 'Gastos Fijos',
-        subcategoria: 'Expensas',
-        descripcion: 'Expensas del mes'
-      },
-      {
-        id: 'sample-5',
-        fecha: '2026-12-02',
-        monto: 185.50,
-        moneda: 'USD',
-        medio: 'Credito',
-        tarjeta: 'BBVA Master Card',
-        cuotas: 1,
-        prestamo: 0,
-        categoria: 'Viajes',
-        subcategoria: 'Hospedaje',
-        descripcion: 'Airbnb reserva escapada'
-      },
-      {
-        id: 'sample-6',
-        fecha: '2026-11-25',
-        monto: 609.89,
-        moneda: 'USD',
-        medio: 'Credito',
-        tarjeta: 'BBVA Visa',
-        cuotas: 1,
-        prestamo: 0,
-        categoria: 'Viajes',
-        subcategoria: 'Pasajes',
-        descripcion: 'UNITED AIR 0162160705283'
-      },
-      {
-        id: 'sample-7',
-        fecha: '2026-11-19',
-        monto: 67.82,
-        moneda: 'USD',
-        medio: 'Credito',
-        tarjeta: 'BBVA Visa',
-        cuotas: 1,
-        prestamo: 0,
-        categoria: 'Recreativo',
-        subcategoria: 'Deportes',
-        descripcion: 'GOOGLE *Hole19 G'
-      },
-      {
-        id: 'sample-8',
-        fecha: '2026-11-10',
-        monto: 100008.83,
-        moneda: 'ARS',
-        medio: 'Credito',
-        tarjeta: 'BBVA Master Card',
-        cuotas: 1,
-        prestamo: 0,
-        categoria: 'Gastos Fijos',
-        subcategoria: 'Alquiler',
-        descripcion: 'MERPAGO SHELLBOX'
-      }
+      { id: 'sample-1', fecha: '2026-12-18', monto: 156842, moneda: 'ARS', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 1, prestamo: 0, categoria: 'Gastos Fijos', subcategoria: 'Alimentos', descripcion: 'DLO*PedidosYa Market' },
+      { id: 'sample-2', fecha: '2026-12-14', monto: 97500, moneda: 'ARS', medio: 'Credito', tarjeta: 'Mercado Pago Master Card', cuotas: 1, prestamo: 48750, categoria: 'Recreativo', subcategoria: 'Comida', descripcion: 'Cena con amigos (mitad transferida)' },
+      { id: 'sample-3', fecha: '2026-12-10', monto: 280498.26, moneda: 'ARS', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 6, prestamo: 0, categoria: 'Recreativo', subcategoria: 'Deportes', descripcion: 'PAYU*AR*ADIDAS' },
+      { id: 'sample-4', fecha: '2026-12-05', monto: 120000, moneda: 'ARS', medio: 'Transferencia', tarjeta: '', cuotas: 1, prestamo: 0, categoria: 'Gastos Fijos', subcategoria: 'Expensas', descripcion: 'Expensas del mes' },
+      { id: 'sample-5', fecha: '2026-12-02', monto: 185.50, moneda: 'USD', medio: 'Credito', tarjeta: 'BBVA Master Card', cuotas: 1, prestamo: 0, categoria: 'Viajes', subcategoria: 'Hospedaje', descripcion: 'Airbnb reserva escapada' },
+      { id: 'sample-6', fecha: '2026-11-25', monto: 609.89, moneda: 'USD', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 1, prestamo: 0, categoria: 'Viajes', subcategoria: 'Pasajes', descripcion: 'UNITED AIR 0162160705283' },
+      { id: 'sample-7', fecha: '2026-11-19', monto: 67.82, moneda: 'USD', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 1, prestamo: 0, categoria: 'Recreativo', subcategoria: 'Deportes', descripcion: 'GOOGLE *Hole19 G' },
+      { id: 'sample-8', fecha: '2026-11-10', monto: 100008.83, moneda: 'ARS', medio: 'Credito', tarjeta: 'BBVA Master Card', cuotas: 1, prestamo: 0, categoria: 'Gastos Fijos', subcategoria: 'Alquiler', descripcion: 'MERPAGO SHELLBOX' }
     ];
 
     const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -950,6 +1055,22 @@
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
+    }
+
+    function getCurrentMonthISO() {
+      return getTodayISO().slice(0, 7);
+    }
+
+    function addMonthsYM(ym, add) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, (m - 1) + add, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatYearMonth(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '—';
+      const [y, m] = ym.split('-');
+      return `${MONTH_NAMES[parseInt(m, 10) - 1] || m} ${y}`;
     }
 
     function formatMoney(amount, currency = 'ARS') {
@@ -1073,7 +1194,7 @@
     }
 
     // =========================================================================
-    // STORAGE (SUPABASE)
+    // STORAGE (SUPABASE) - GASTOS & GASTOS PROGRAMADOS
     // =========================================================================
     async function loadExpenses() {
       if (!currentUser) {
@@ -1112,8 +1233,38 @@
       }
     }
 
-    function saveExpenses() {
-      // No-op: persistence is now handled directly via Supabase calls
+    async function loadScheduledExpenses() {
+      if (!currentUser) {
+        scheduledExpenses = [];
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient
+          .from('gastos_programados')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .order('mes_inicio', { ascending: true });
+
+        if (error) {
+          console.warn('Tabla gastos_programados no disponible aún:', error.message);
+          scheduledExpenses = [];
+          return;
+        }
+        scheduledExpenses = (data || []).map(row => ({
+          id: row.id,
+          descripcion: row.descripcion || '',
+          monto: Number(row.monto) || 0,
+          moneda: row.moneda || 'ARS',
+          medio: row.medio || 'Transferencia',
+          tarjeta: row.tarjeta || '',
+          categoria: row.categoria || 'Gastos Fijos',
+          subcategoria: row.subcategoria || 'Alquiler',
+          mes_inicio: row.mes_inicio,
+          mes_fin: row.mes_fin || ''
+        }));
+      } catch (e) {
+        scheduledExpenses = [];
+      }
     }
 
     async function insertExpenseCloud(item) {
@@ -1124,6 +1275,32 @@
       if (error) {
         console.error('Error inserting into Supabase:', error);
         showToast('No se pudo guardar en la nube', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    async function updateExpenseCloud(id, item) {
+      if (!currentUser) return false;
+      const { error } = await supabaseClient
+        .from('gastos')
+        .update({
+          fecha: item.fecha,
+          monto: item.monto,
+          moneda: item.moneda,
+          medio: item.medio,
+          tarjeta: item.tarjeta,
+          cuotas: item.cuotas,
+          prestamo: item.prestamo,
+          categoria: item.categoria,
+          subcategoria: item.subcategoria,
+          descripcion: item.descripcion
+        })
+        .eq('id', id)
+        .eq('user_id', currentUser.id);
+      if (error) {
+        console.error('Error updating Supabase:', error);
+        showToast('No se pudo actualizar en la nube', 'error');
         return false;
       }
       return true;
@@ -1173,9 +1350,53 @@
     }
 
     // =========================================================================
-    // FORM LOGIC
+    // DASHBOARD TABS (MENSUAL | HISTORIAL | FUTURO)
+    // =========================================================================
+    function setDashboardTab(tab) {
+      activeDashboardTab = tab;
+      const views = {
+        mensual: document.getElementById('viewMensual'),
+        historial: document.getElementById('viewHistorial'),
+        futuro: document.getElementById('viewFuturo')
+      };
+      const btns = {
+        mensual: document.getElementById('tabBtnMensual'),
+        historial: document.getElementById('tabBtnHistorial'),
+        futuro: document.getElementById('tabBtnFuturo')
+      };
+      const mensualControls = document.getElementById('mensualControls');
+
+      Object.keys(views).forEach(k => {
+        if (k === tab) {
+          views[k].classList.remove('hidden');
+          btns[k].className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm';
+        } else {
+          views[k].classList.add('hidden');
+          btns[k].className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        }
+      });
+
+      if (tab === 'mensual') {
+        mensualControls.classList.remove('hidden');
+      } else {
+        mensualControls.classList.add('hidden');
+      }
+
+      if (tab === 'historial') renderHistoryView();
+      if (tab === 'futuro') renderFutureView();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // FORM LOGIC (CREATE & EDIT INLINE)
     // =========================================================================
     const form = document.getElementById('expenseForm');
+    const expenseFormCard = document.getElementById('expenseFormCard');
+    const formHeadingText = document.getElementById('formHeadingText');
+    const formBadge = document.getElementById('formBadge');
+    const btnSubmitExpenseText = document.getElementById('btnSubmitExpenseText');
+    const btnCancelEdit = document.getElementById('btnCancelEdit');
+
     const inputMonto = document.getElementById('inputMonto');
     const inputMoneda = document.getElementById('inputMoneda');
     const inputMedio = document.getElementById('inputMedio');
@@ -1188,10 +1409,9 @@
     const inputFecha = document.getElementById('inputFecha');
     const creditCardFields = document.getElementById('creditCardFields');
 
-    function populateSubcategories() {
-      const cat = inputCategoria.value;
-      const subs = SUBCATEGORIES[cat] || [];
-      inputSubcategoria.innerHTML = subs
+    function populateSubcategories(targetSelect = inputSubcategoria, catValue = inputCategoria.value) {
+      const subs = SUBCATEGORIES[catValue] || [];
+      targetSelect.innerHTML = subs
         .map(sub => `<option value="${sub}">${sub}</option>`)
         .join('');
     }
@@ -1267,6 +1487,54 @@
       }
     }
 
+    function startEditExpense(id) {
+      const item = expenses.find(e => e.id === id);
+      if (!item) return;
+
+      editingExpenseId = id;
+      updateMonedaUI(item.moneda || 'ARS');
+      inputMonto.value = item.monto;
+      updateMedioUI(item.medio || 'Credito');
+      if (item.medio === 'Credito') {
+        inputTarjeta.value = item.tarjeta || 'BBVA Visa';
+        inputCuotas.value = String(item.cuotas || 1);
+      }
+      inputPrestamo.value = item.prestamo > 0 ? item.prestamo : '';
+      inputCategoria.value = item.categoria || 'Gastos Fijos';
+      populateSubcategories(inputSubcategoria, inputCategoria.value);
+      inputSubcategoria.value = item.subcategoria || '';
+      inputDescripcion.value = item.descripcion || '';
+      inputFecha.value = item.fecha || getTodayISO();
+      updateFormPreview();
+
+      formHeadingText.textContent = 'Editar gasto';
+      formBadge.textContent = 'Editando';
+      formBadge.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+      btnSubmitExpenseText.textContent = 'Editar gasto';
+      btnCancelEdit.classList.remove('hidden');
+      expenseFormCard.classList.add('ring-2', 'ring-amber-400/60');
+
+      expenseFormCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      inputMonto.focus();
+    }
+
+    function cancelEditExpense() {
+      editingExpenseId = null;
+      inputMonto.value = '';
+      inputPrestamo.value = '';
+      inputDescripcion.value = '';
+      inputCuotas.value = '1';
+      inputFecha.value = getTodayISO();
+      updateFormPreview();
+
+      formHeadingText.textContent = 'Cargar nuevo gasto';
+      formBadge.textContent = 'Rápido';
+      formBadge.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300';
+      btnSubmitExpenseText.textContent = 'Guardar gasto';
+      btnCancelEdit.classList.add('hidden');
+      expenseFormCard.classList.remove('ring-2', 'ring-amber-400/60');
+    }
+
     async function handleFormSubmit(e) {
       e.preventDefault();
       const monto = parseFloat(inputMonto.value);
@@ -1276,8 +1544,7 @@
       }
 
       const isCredit = inputMedio.value === 'Credito';
-      const newExpense = {
-        id: 'exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      const payload = {
         fecha: inputFecha.value || getTodayISO(),
         monto: monto,
         moneda: inputMoneda.value,
@@ -1290,12 +1557,26 @@
         descripcion: inputDescripcion.value.trim()
       };
 
+      if (editingExpenseId) {
+        const ok = await updateExpenseCloud(editingExpenseId, payload);
+        if (!ok) return;
+        expenses = expenses.map(item => item.id === editingExpenseId ? { ...item, ...payload } : item);
+        cancelEditExpense();
+        renderAll();
+        showToast('Gasto actualizado correctamente');
+        return;
+      }
+
+      const newExpense = {
+        id: 'exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        ...payload
+      };
+
       const ok = await insertExpenseCloud(newExpense);
       if (!ok) return;
 
       expenses.unshift(newExpense);
 
-      // Auto-switch to the new transaction's period if it's newer than current
       const [newY, newM] = (newExpense.fecha || '').split('-');
       if (filterYear !== 'TODOS' && filterMonth !== 'TODOS') {
         if (`${newY}-${newM}` > `${filterYear}-${filterMonth}`) {
@@ -1317,7 +1598,7 @@
     }
 
     // =========================================================================
-    // RENDERING DASHBOARD & LIST
+    // RENDERING: MENSUAL
     // =========================================================================
     function renderCurrencyTabs() {
       const container = document.getElementById('currencyTabs');
@@ -1361,7 +1642,6 @@
     function renderKPIsAndBars() {
       const periodItems = getFilteredByPeriod();
 
-      // Dual-currency totals for the 2 top KPI cards (NO conversion)
       const arsItems = periodItems.filter(e => e.moneda === 'ARS');
       const usdItems = periodItems.filter(e => e.moneda === 'USD');
 
@@ -1385,14 +1665,12 @@
       document.getElementById('kpiNetoUSD').textContent = formatMoney(usdNeto, 'USD');
       document.getElementById('kpiPeriodBadge').textContent = getPeriodBadgeText();
 
-      // Filtered by both period and selectedCurrency for the breakdowns below
       const byCurr = periodItems.filter(e => e.moneda === selectedCurrency);
-
       const currLabel = (CURRENCY_META[selectedCurrency] || CURRENCY_META.ARS).label;
       document.getElementById('cardSectionCurrency').textContent = currLabel;
       document.getElementById('categorySectionCurrency').textContent = currLabel;
 
-      // 1) FULL-WIDTH STACKED: Consumo por Tarjeta de Crédito y Medios
+      // 1) Consumo por Tarjeta de Crédito y Medios
       const cardBarsContainer = document.getElementById('cardBars');
       const methodsOrder = [...CREDIT_CARDS, 'Transferencia', 'Efectivo'];
       const methodStats = {};
@@ -1414,7 +1692,6 @@
         0
       );
 
-      // Ordenar en el dashboard de mayor a menor según lo gastado (neto real)
       const sortedMethods = [...methodsOrder].sort((a, b) => {
         const diff = (methodStats[b].neto || 0) - (methodStats[a].neto || 0);
         if (diff !== 0) return diff;
@@ -1470,7 +1747,7 @@
         `;
       }).join('');
 
-      // 2) FULL-WIDTH STACKED: Categoría y Subcategoría (indentadas)
+      // 2) Categoría y Subcategoría
       const barsContainer = document.getElementById('categoryBars');
       const categories = ['Gastos Fijos', 'Recreativo', 'Viajes'];
       const catTotals = {};
@@ -1532,7 +1809,6 @@
 
         return `
           <div class="py-4 first:pt-1 last:pb-1">
-            <!-- Category Header -->
             <div class="flex items-center justify-between mb-2 gap-2">
               <div class="flex items-center gap-2">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold border ${style.badge}">
@@ -1547,8 +1823,6 @@
             <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
               <div class="h-full ${style.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
             </div>
-
-            <!-- Indented Subcategories -->
             <div class="space-y-1.5">
               ${subRowsHTML}
             </div>
@@ -1584,6 +1858,7 @@
       tbody.innerHTML = filtered.map(item => {
         const style = CATEGORY_STYLES[item.categoria] || CATEGORY_STYLES['Recreativo'];
         const neto = getNetAmount(item);
+        const isEditing = item.id === editingExpenseId;
 
         let medioHTML = '';
         if (item.medio === 'Credito') {
@@ -1603,7 +1878,7 @@
         }
 
         return `
-          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+          <tr class="transition-colors ${isEditing ? 'bg-amber-50/70 dark:bg-amber-950/20' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'}">
             <td class="py-3 px-4 text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
               ${formatDateShort(item.fecha)}
             </td>
@@ -1631,15 +1906,25 @@
             <td class="py-3 px-4 text-right text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white whitespace-nowrap">
               ${formatMoney(neto, item.moneda)}
             </td>
-            <td class="py-3 px-4 text-center">
-              <button
-                type="button"
-                onclick="deleteExpense('${item.id}')"
-                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
-                title="Eliminar gasto"
-              >
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onclick="startEditExpense('${item.id}')"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors cursor-pointer"
+                  title="Editar gasto"
+                >
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteExpense('${item.id}')"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
+                  title="Eliminar gasto"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
             </td>
           </tr>
         `;
@@ -1647,12 +1932,241 @@
 
       lucide.createIcons();
     }
+
     async function deleteExpense(id) {
       const ok = await deleteExpenseCloud(id);
       if (!ok) return;
+      if (editingExpenseId === id) cancelEditExpense();
       expenses = expenses.filter(e => e.id !== id);
       renderAll();
       showToast('Movimiento eliminado');
+    }
+
+    // =========================================================================
+    // RENDERING: HISTORIAL (Mes a mes real)
+    // =========================================================================
+    function renderHistoryView() {
+      const container = document.getElementById('historyContent');
+      const byMonth = {};
+
+      expenses.forEach(e => {
+        const ym = (e.fecha || '').slice(0, 7);
+        if (!/^\d{4}-\d{2}$/.test(ym)) return;
+        if (!byMonth[ym]) byMonth[ym] = { ars: 0, usd: 0, count: 0 };
+        const net = getNetAmount(e);
+        if (e.moneda === 'USD') byMonth[ym].usd += net;
+        else byMonth[ym].ars += net;
+        byMonth[ym].count += 1;
+      });
+
+      const months = Object.keys(byMonth).sort((a, b) => b.localeCompare(a));
+      if (!months.length) {
+        container.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-6 text-center">Todavía no hay gastos registrados para armar el historial.</p>`;
+        return;
+      }
+
+      const maxArs = Math.max(...months.map(m => Math.max(0, byMonth[m].ars)), 1);
+      const maxUsd = Math.max(...months.map(m => Math.max(0, byMonth[m].usd)), 1);
+
+      container.innerHTML = months.map(ym => {
+        const st = byMonth[ym];
+        const arsPct = Math.max(0, (st.ars / maxArs) * 100);
+        const usdPct = Math.max(0, (st.usd / maxUsd) * 100);
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/30">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white">${formatYearMonth(ym)}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${st.count} mov.</span>
+              </div>
+              <div class="flex items-center gap-4 text-right">
+                <div>
+                  <span class="block text-[10px] uppercase font-bold text-slate-400">ARS Neto</span>
+                  <span class="text-sm font-extrabold text-slate-900 dark:text-white">${formatMoney(st.ars, 'ARS')}</span>
+                </div>
+                <div>
+                  <span class="block text-[10px] uppercase font-bold text-slate-400">USD Neto</span>
+                  <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${formatMoney(st.usd, 'USD')}</span>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full" style="width: ${arsPct}%"></div>
+              </div>
+              ${st.usd > 0 ? `
+                <div class="w-full h-1.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-sky-500 rounded-full" style="width: ${usdPct}%"></div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // RENDERING: FUTURO (Cuotas + Gastos Fijos Programados)
+    // =========================================================================
+    function renderFutureView() {
+      const listEl = document.getElementById('scheduledList');
+      if (!scheduledExpenses.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">Aún no programaste gastos fijos. Usá el formulario de arriba para sumar alquiler, expensas, servicios, comida o nafta aproximada.</p>`;
+      } else {
+        listEl.innerHTML = scheduledExpenses.map(s => {
+          const style = CATEGORY_STYLES[s.categoria] || CATEGORY_STYLES['Gastos Fijos'];
+          const rango = s.mes_fin
+            ? `${formatYearMonth(s.mes_inicio)} → ${formatYearMonth(s.mes_fin)}`
+            : `Desde ${formatYearMonth(s.mes_inicio)} (sin fin)`;
+          return `
+            <div class="py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-slate-900 dark:text-white">${s.descripcion}</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${style.badge}">${s.categoria} · ${s.subcategoria}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${s.medio} · ${rango}</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white">${formatMoney(s.monto, s.moneda)}</span>
+                <button
+                  type="button"
+                  onclick="deleteScheduled('${s.id}')"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 cursor-pointer"
+                  title="Eliminar programado"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Project next 12 months starting from current month
+      const chartEl = document.getElementById('futureStackedChart');
+      const projEl = document.getElementById('projectionContent');
+      const startYM = getCurrentMonthISO();
+      const months = Array.from({ length: 12 }, (_, i) => addMonthsYM(startYM, i));
+
+      const monthlyData = months.map(ym => {
+        let fijosARS = 0, fijosUSD = 0;
+        let cuotasARS = 0, cuotasUSD = 0;
+        const catARS = { 'Gastos Fijos': 0, 'Recreativo': 0, 'Viajes': 0 };
+
+        // 1) Scheduled recurring fixed expenses active in ym
+        scheduledExpenses.forEach(s => {
+          const activeStart = !s.mes_inicio || ym >= s.mes_inicio;
+          const activeEnd = !s.mes_fin || ym <= s.mes_fin;
+          if (activeStart && activeEnd) {
+            const amt = Number(s.monto) || 0;
+            if (s.moneda === 'USD') {
+              fijosUSD += amt;
+            } else {
+              fijosARS += amt;
+              const cat = catARS[s.categoria] !== undefined ? s.categoria : 'Gastos Fijos';
+              catARS[cat] += amt;
+            }
+          }
+        });
+
+        // 2) Installments (cuotas > 1) from real expenses active in ym
+        expenses.forEach(e => {
+          const cuotas = parseInt(e.cuotas, 10) || 1;
+          if (e.medio === 'Credito' && cuotas > 1 && e.fecha) {
+            const purchaseYM = e.fecha.slice(0, 7);
+            const lastYM = addMonthsYM(purchaseYM, cuotas - 1);
+            if (ym >= purchaseYM && ym <= lastYM) {
+              const cuotaVal = getNetAmount(e) / cuotas;
+              if (e.moneda === 'USD') {
+                cuotasUSD += cuotaVal;
+              } else {
+                cuotasARS += cuotaVal;
+                const cat = catARS[e.categoria] !== undefined ? e.categoria : 'Recreativo';
+                catARS[cat] += cuotaVal;
+              }
+            }
+          }
+        });
+
+        const totalARS = fijosARS + cuotasARS;
+        const totalUSD = fijosUSD + cuotasUSD;
+        return { ym, fijosARS, fijosUSD, cuotasARS, cuotasUSD, totalARS, totalUSD, catARS };
+      });
+
+      // Render Vertical Stacked Bar Chart (% of each month by category)
+      if (chartEl) {
+        chartEl.innerHTML = `
+          <div class="min-w-[640px] grid grid-cols-12 gap-2.5 items-end pt-6">
+            ${monthlyData.map(d => {
+              const catTotal = Math.max(0, d.catARS['Gastos Fijos']) + Math.max(0, d.catARS['Recreativo']) + Math.max(0, d.catARS['Viajes']);
+              const pFijos = catTotal > 0 ? (Math.max(0, d.catARS['Gastos Fijos']) / catTotal) * 100 : 0;
+              const pRec = catTotal > 0 ? (Math.max(0, d.catARS['Recreativo']) / catTotal) * 100 : 0;
+              const pVia = catTotal > 0 ? (Math.max(0, d.catARS['Viajes']) / catTotal) * 100 : 0;
+              const [, m] = d.ym.split('-');
+              const mShort = MONTH_SHORT[parseInt(m, 10) - 1] || m;
+              const tooltip = `${formatYearMonth(d.ym)} · Total ARS: ${formatMoney(d.totalARS, 'ARS')} | Fijos: ${pFijos.toFixed(0)}% · Recreativo: ${pRec.toFixed(0)}% · Viajes: ${pVia.toFixed(0)}%`;
+
+              return `
+                <div class="flex flex-col items-center gap-1.5" title="${tooltip}">
+                  <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
+                    ${d.totalARS > 0 ? `${Math.round(d.totalARS / 1000)}k` : '—'}
+                  </span>
+                  <div class="w-full h-44 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 overflow-hidden flex flex-col justify-end p-0.5">
+                    ${catTotal > 0 ? `
+                      <div style="height: ${pVia}%" class="w-full bg-sky-500 transition-all duration-300" title="Viajes ${pVia.toFixed(1)}%"></div>
+                      <div style="height: ${pRec}%" class="w-full bg-amber-500 transition-all duration-300" title="Recreativo ${pRec.toFixed(1)}%"></div>
+                      <div style="height: ${pFijos}%" class="w-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300" title="Gastos Fijos ${pFijos.toFixed(1)}%"></div>
+                    ` : ''}
+                  </div>
+                  <span class="text-[11px] font-bold text-slate-700 dark:text-slate-300">${mShort}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      projEl.innerHTML = monthlyData.map(d => `
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-sm font-bold text-slate-900 dark:text-white">${formatYearMonth(d.ym)}</span>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Fijos: ${formatMoney(d.fijosARS, 'ARS')} · Cuotas: ${formatMoney(d.cuotasARS, 'ARS')}
+              </p>
+            </div>
+            <div class="flex items-center gap-4 text-right">
+              <div>
+                <span class="block text-[10px] uppercase font-bold text-slate-400">Total ARS Est.</span>
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white">${formatMoney(d.totalARS, 'ARS')}</span>
+              </div>
+              ${d.totalUSD > 0 ? `
+                <div>
+                  <span class="block text-[10px] uppercase font-bold text-slate-400">USD Est.</span>
+                  <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${formatMoney(d.totalUSD, 'USD')}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    async function deleteScheduled(id) {
+      if (!currentUser) return;
+      const { error } = await supabaseClient
+        .from('gastos_programados')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', currentUser.id);
+      if (error) {
+        showToast('No se pudo eliminar el gasto programado', 'error');
+        return;
+      }
+      scheduledExpenses = scheduledExpenses.filter(s => s.id !== id);
+      renderFutureView();
+      showToast('Gasto programado eliminado');
     }
 
     function renderAll() {
@@ -1660,6 +2174,8 @@
       renderCurrencyTabs();
       renderKPIsAndBars();
       renderMovementsTable();
+      if (activeDashboardTab === 'historial') renderHistoryView();
+      if (activeDashboardTab === 'futuro') renderFutureView();
     }
 
     // =========================================================================
@@ -1730,14 +2246,10 @@
       const results = [];
 
       lines.forEach((line, idx) => {
-        // Support CSV / semicolon / tab separated lines
         const parts = line.split(/[;\t,]+/).map(p => p.trim()).filter(Boolean);
         if (parts.length < 2) return;
-
-        // Skip header row
         if (parts[0].toLowerCase().includes('fecha') && parts[1].toLowerCase().includes('desc')) return;
 
-        // Try to detect date, description, amount
         let fecha = getTodayISO();
         let desc = parts[0];
         let monto = NaN;
@@ -1804,6 +2316,7 @@
       btnConfirmImport.disabled = false;
       importParseStatus.textContent = `${results.length} ${results.length === 1 ? 'movimiento detectado' : 'movimientos detectados'}`;
     }
+
     async function confirmImport() {
       if (parsedImportItems.length === 0) return;
       const ok = await insertManyExpensesCloud(parsedImportItems);
@@ -1854,56 +2367,63 @@
     }
 
     // =========================================================================
-    // MODAL HELPERS
+    // EVENT LISTENERS
     // =========================================================================
     const confirmModal = document.getElementById('confirmModal');
-
-    function openConfirmClear() {
-      confirmModal.classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeConfirmClear() {
-      confirmModal.classList.add('hidden');
-    }
+    function openConfirmClear() { confirmModal.classList.remove('hidden'); lucide.createIcons(); }
+    function closeConfirmClear() { confirmModal.classList.add('hidden'); }
 
     document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
+    document.querySelectorAll('.moneda-btn').forEach(btn => btn.addEventListener('click', () => updateMonedaUI(btn.dataset.moneda)));
+    document.querySelectorAll('.medio-btn').forEach(btn => btn.addEventListener('click', () => updateMedioUI(btn.dataset.medio)));
 
-    document.querySelectorAll('.moneda-btn').forEach(btn => {
-      btn.addEventListener('click', () => updateMonedaUI(btn.dataset.moneda));
-    });
-
-    document.querySelectorAll('.medio-btn').forEach(btn => {
-      btn.addEventListener('click', () => updateMedioUI(btn.dataset.medio));
-    });
-
-    inputCategoria.addEventListener('change', populateSubcategories);
+    inputCategoria.addEventListener('change', () => populateSubcategories(inputSubcategoria, inputCategoria.value));
     inputMonto.addEventListener('input', updateFormPreview);
     inputPrestamo.addEventListener('input', updateFormPreview);
     inputTarjeta.addEventListener('change', updateFormPreview);
     inputCuotas.addEventListener('change', updateFormPreview);
     form.addEventListener('submit', handleFormSubmit);
+    btnCancelEdit.addEventListener('click', cancelEditExpense);
 
-    document.getElementById('filterYear').addEventListener('change', e => {
-      filterYear = e.target.value;
-      filterMonth = 'TODOS';
-      renderAll();
+    // Scheduled Fixed Expense Form
+    const schedCategoria = document.getElementById('schedCategoria');
+    const schedSubcategoria = document.getElementById('schedSubcategoria');
+    schedCategoria.addEventListener('change', () => populateSubcategories(schedSubcategoria, schedCategoria.value));
+
+    document.getElementById('scheduledForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const newSched = {
+        id: 'sch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        user_id: currentUser.id,
+        descripcion: document.getElementById('schedDesc').value.trim(),
+        monto: parseFloat(document.getElementById('schedMonto').value) || 0,
+        moneda: document.getElementById('schedMoneda').value,
+        medio: document.getElementById('schedMedio').value,
+        tarjeta: '',
+        categoria: schedCategoria.value,
+        subcategoria: schedSubcategoria.value,
+        mes_inicio: document.getElementById('schedMesInicio').value,
+        mes_fin: document.getElementById('schedMesFin').value || ''
+      };
+      const { error } = await supabaseClient.from('gastos_programados').insert([newSched]);
+      if (error) {
+        console.error('Error saving scheduled:', error);
+        showToast('Creá la tabla gastos_programados en Supabase primero', 'error');
+        return;
+      }
+      scheduledExpenses.push(newSched);
+      document.getElementById('schedDesc').value = '';
+      document.getElementById('schedMonto').value = '';
+      document.getElementById('schedMesFin').value = '';
+      renderFutureView();
+      showToast('Gasto fijo programado');
     });
 
-    document.getElementById('filterMonth').addEventListener('change', e => {
-      filterMonth = e.target.value;
-      renderAll();
-    });
-
-    document.getElementById('filterCategoria').addEventListener('change', e => {
-      filterCategoria = e.target.value;
-      renderMovementsTable();
-    });
-
-    document.getElementById('filterMedio').addEventListener('change', e => {
-      filterMedio = e.target.value;
-      renderMovementsTable();
-    });
+    document.getElementById('filterYear').addEventListener('change', e => { filterYear = e.target.value; filterMonth = 'TODOS'; renderAll(); });
+    document.getElementById('filterMonth').addEventListener('change', e => { filterMonth = e.target.value; renderAll(); });
+    document.getElementById('filterCategoria').addEventListener('change', e => { filterCategoria = e.target.value; renderMovementsTable(); });
+    document.getElementById('filterMedio').addEventListener('change', e => { filterMedio = e.target.value; renderMovementsTable(); });
 
     // Import Modal Listeners
     document.getElementById('btnOpenImportHeader').addEventListener('click', openImportModal);
@@ -1929,10 +2449,7 @@
       importFileName.textContent = `Archivo seleccionado: ${file.name}`;
       if (file.name.endsWith('.csv') || file.name.endsWith('.txt')) {
         const reader = new FileReader();
-        reader.onload = ev => {
-          importTextArea.value = ev.target?.result || '';
-          parseStatementText();
-        };
+        reader.onload = ev => { importTextArea.value = ev.target?.result || ''; parseStatementText(); };
         reader.readAsText(file);
       } else {
         importParseStatus.textContent = 'Para PDF/Excel, pegá el texto copiado del resumen abajo o probá el ejemplo.';
@@ -2005,6 +2522,8 @@
       await supabaseClient.auth.signOut();
       currentUser = null;
       expenses = [];
+      scheduledExpenses = [];
+      cancelEditExpense();
       appWrapper.classList.add('hidden');
       authScreen.classList.remove('hidden');
       authPassword.value = '';
@@ -2019,8 +2538,11 @@
       appWrapper.classList.remove('hidden');
 
       inputFecha.value = getTodayISO();
-      populateSubcategories();
-      await loadExpenses();
+      document.getElementById('schedMesInicio').value = getCurrentMonthISO();
+      populateSubcategories(inputSubcategoria, inputCategoria.value);
+      populateSubcategories(schedSubcategoria, schedCategoria.value);
+
+      await Promise.all([loadExpenses(), loadScheduledExpenses()]);
       detectMostRecentPeriod();
       updateMonedaUI('ARS');
       updateMedioUI('Credito');
