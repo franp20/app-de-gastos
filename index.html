@@ -891,7 +891,7 @@
         <textarea
           id="importTextArea"
           rows="4"
-          placeholder="Formato sugerido por línea:&#10;2026-12-10, PEDIDOSYA MARKET, 45200.50, Gastos Fijos, Alimentos&#10;2026-12-12, SHELLBOX, 82000, Recreativo, Otro"
+          placeholder="Formato sugerido por línea:&#10;2026-12-10, PEDIDOSYA MARKET, 45200.50, Compras, Alimentos&#10;2026-12-12, SHELLBOX, 82000, Compras, Otro"
           class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         ></textarea>
       </div>
@@ -2232,17 +2232,6 @@
         return { categoria: 'Compras', subcategoria: 'Comida' };
       }
       return { categoria: 'Compras', subcategoria: 'Otro' };
-    }
-      if (d.includes('EXPENSA')) return { categoria: 'Gastos Fijos', subcategoria: 'Expensas' };
-      if (d.includes('SEGURO')) return { categoria: 'Gastos Fijos', subcategoria: 'Seguros' };
-      if (d.includes('ALQUILER')) return { categoria: 'Gastos Fijos', subcategoria: 'Alquiler' };
-      if (d.includes('ADIDAS') || d.includes('PUMA') || d.includes('HOLE19') || d.includes('GOLF')) {
-        return { categoria: 'Recreativo', subcategoria: 'Deportes' };
-      }
-      if (d.includes('PIZZ') || d.includes('CAFE') || d.includes('GRILL') || d.includes('DEAN DENNYS')) {
-        return { categoria: 'Recreativo', subcategoria: 'Comida' };
-      }
-      return { categoria: 'Recreativo', subcategoria: 'Otro' };
     }
 
     function parseStatementText() {
