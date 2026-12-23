@@ -51,6 +51,16 @@
     .animate-expand {
       animation: fadeExpand 0.2s ease-out forwards;
     }
+    /* Hide default number input spinner arrows */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200 selection:bg-indigo-100 selection:text-indigo-800">
@@ -791,13 +801,13 @@
                   <input id="schedMesInicio" type="month" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white" />
                 </div>
                 <div class="sm:col-span-4">
-                  <label for="schedMesFin" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Mes Fin (opcional)</label>
-                  <input id="schedMesFin" type="month" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white" />
-                </div>
-                <div class="sm:col-span-4 flex items-end">
-                  <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                <div class="sm:col-span-4 flex items-end gap-2">
+                  <button id="schedSubmitBtn" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5">
                     <i data-lucide="plus" class="w-4 h-4"></i>
-                    Programar gasto
+                    <span id="schedSubmitBtnText">Programar gasto</span>
+                  </button>
+                  <button id="schedCancelEditBtn" type="button" class="hidden py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer">
+                    Cancelar
                   </button>
                 </div>
               </form>
@@ -986,6 +996,7 @@
     let expenses = [];
     let scheduledExpenses = [];
     let editingExpenseId = null;
+    let editingScheduledId = null;
     let activeDashboardTab = 'mensual';
     let selectedCurrency = 'ARS';
     let filterYear = 'TODOS';
@@ -2019,16 +2030,16 @@
             ? `${formatYearMonth(s.mes_inicio)} → ${formatYearMonth(s.mes_fin)}`
             : `Desde ${formatYearMonth(s.mes_inicio)} (sin fin)`;
           return `
-            <div class="py-3 flex flex-wrap items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-sm font-bold text-slate-900 dark:text-white">${s.descripcion}</span>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${style.badge}">${s.categoria} · ${s.subcategoria}</span>
-                </div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${s.medio} · ${rango}</p>
-              </div>
-              <div class="flex items-center gap-3 shrink-0">
-                <span class="text-sm font-extrabold text-slate-900 dark:text-white">${formatMoney(s.monto, s.moneda)}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white mr-1">${formatMoney(s.monto, s.moneda)}</span>
+                <button
+                  type="button"
+                  onclick="startEditScheduled('${s.id}')"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 cursor-pointer"
+                  title="Editar gasto programado"
+                >
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
                 <button
                   type="button"
                   onclick="deleteScheduled('${s.id}')"
@@ -2112,7 +2123,7 @@
                   <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 tabular-nums">
                     ${d.totalARS > 0 ? `${Math.round(d.totalARS / 1000)}k` : '—'}
                   </span>
-                  <div class="w-full h-44 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 overflow-hidden flex flex-col justify-end p-0.5">
+                  <div class="w-full h-44 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 overflow-hidden flex flex-col justify-end">
                     ${catTotal > 0 ? `
                       <div style="height: ${pVia}%" class="w-full bg-sky-500 transition-all duration-300" title="Viajes ${pVia.toFixed(1)}%"></div>
                       <div style="height: ${pCom}%" class="w-full bg-amber-500 transition-all duration-300" title="Compras ${pCom.toFixed(1)}%"></div>
@@ -2164,9 +2175,46 @@
         showToast('No se pudo eliminar el gasto programado', 'error');
         return;
       }
+      if (editingScheduledId === id) cancelEditScheduled();
       scheduledExpenses = scheduledExpenses.filter(s => s.id !== id);
       renderFutureView();
       showToast('Gasto programado eliminado');
+    }
+
+    function startEditScheduled(id) {
+      const s = scheduledExpenses.find(item => item.id === id);
+      if (!s) return;
+
+      editingScheduledId = id;
+      const details = document.getElementById('scheduledDetails');
+      if (details) details.open = true;
+
+      document.getElementById('schedDesc').value = s.descripcion || '';
+      document.getElementById('schedMonto').value = s.monto;
+      document.getElementById('schedMoneda').value = s.moneda || 'ARS';
+      document.getElementById('schedMedio').value = s.medio || 'Transferencia';
+      const schedCat = document.getElementById('schedCategoria');
+      const schedSub = document.getElementById('schedSubcategoria');
+      schedCat.value = s.categoria || 'Gastos Fijos';
+      populateSubcategories(schedSub, schedCat.value);
+      schedSub.value = s.subcategoria || '';
+      document.getElementById('schedMesInicio').value = s.mes_inicio || getCurrentMonthISO();
+      document.getElementById('schedMesFin').value = s.mes_fin || '';
+
+      document.getElementById('schedSubmitBtnText').textContent = 'Guardar cambios';
+      document.getElementById('schedCancelEditBtn').classList.remove('hidden');
+
+      details?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('schedDesc').focus();
+    }
+
+    function cancelEditScheduled() {
+      editingScheduledId = null;
+      document.getElementById('schedDesc').value = '';
+      document.getElementById('schedMonto').value = '';
+      document.getElementById('schedMesFin').value = '';
+      document.getElementById('schedSubmitBtnText').textContent = 'Programar gasto';
+      document.getElementById('schedCancelEditBtn').classList.add('hidden');
     }
 
     function renderAll() {
@@ -2392,13 +2440,12 @@
     const schedCategoria = document.getElementById('schedCategoria');
     const schedSubcategoria = document.getElementById('schedSubcategoria');
     schedCategoria.addEventListener('change', () => populateSubcategories(schedSubcategoria, schedCategoria.value));
+    document.getElementById('schedCancelEditBtn').addEventListener('click', cancelEditScheduled);
 
     document.getElementById('scheduledForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser) return;
-      const newSched = {
-        id: 'sch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        user_id: currentUser.id,
+      const payload = {
         descripcion: document.getElementById('schedDesc').value.trim(),
         monto: parseFloat(document.getElementById('schedMonto').value) || 0,
         moneda: document.getElementById('schedMoneda').value,
@@ -2408,6 +2455,32 @@
         subcategoria: schedSubcategoria.value,
         mes_inicio: document.getElementById('schedMesInicio').value,
         mes_fin: document.getElementById('schedMesFin').value || ''
+      };
+
+      if (editingScheduledId) {
+        const { error } = await supabaseClient
+          .from('gastos_programados')
+          .update(payload)
+          .eq('id', editingScheduledId)
+          .eq('user_id', currentUser.id);
+        if (error) {
+          console.error('Error updating scheduled:', error);
+          showToast('No se pudo actualizar el gasto programado', 'error');
+          return;
+        }
+        scheduledExpenses = scheduledExpenses.map(item =>
+          item.id === editingScheduledId ? { ...item, ...payload } : item
+        );
+        cancelEditScheduled();
+        renderFutureView();
+        showToast('Gasto programado actualizado');
+        return;
+      }
+
+      const newSched = {
+        id: 'sch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        user_id: currentUser.id,
+        ...payload
       };
       const { error } = await supabaseClient.from('gastos_programados').insert([newSched]);
       if (error) {
