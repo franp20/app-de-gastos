@@ -340,7 +340,7 @@
                   class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                 >
                   <option value="Gastos Fijos">Gastos Fijos</option>
-                  <option value="Recreativo">Recreativo</option>
+                  <option value="Compras">Compras</option>
                   <option value="Viajes">Viajes</option>
                 </select>
               </div>
@@ -626,7 +626,7 @@
                 >
                   <option value="TODAS">Todas las categorías</option>
                   <option value="Gastos Fijos">Gastos Fijos</option>
-                  <option value="Recreativo">Recreativo</option>
+                  <option value="Compras">Compras</option>
                   <option value="Viajes">Viajes</option>
                 </select>
 
@@ -715,7 +715,7 @@
                   <span class="w-2.5 h-2.5 rounded-sm bg-indigo-600 dark:bg-indigo-500"></span>Gastos Fijos
                 </span>
                 <span class="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
-                  <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Recreativo
+                  <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Compras
                 </span>
                 <span class="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-300">
                   <span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>Viajes
@@ -775,7 +775,7 @@
                   <label for="schedCategoria" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Categoría</label>
                   <select id="schedCategoria" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-white">
                     <option value="Gastos Fijos">Gastos Fijos</option>
-                    <option value="Recreativo">Recreativo</option>
+                    <option value="Compras">Compras</option>
                     <option value="Viajes">Viajes</option>
                   </select>
                 </div>
@@ -1001,8 +1001,8 @@
     const THEME_KEY = 'control_gastos_theme';
 
     const SUBCATEGORIES = {
-      'Gastos Fijos': ['Alquiler', 'Expensas', 'Seguros', 'Alimentos', 'Impuestos'],
-      'Recreativo': ['Comida', 'Actividades', 'Deportes', 'Otro'],
+      'Gastos Fijos': ['Alquiler', 'Expensas', 'Seguros', 'Impuestos'],
+      'Compras': ['Alimentos', 'Vestimenta', 'Regalos', 'Comida', 'Actividades', 'Deportes', 'Otro'],
       'Viajes': ['Pasajes', 'Hospedaje', 'Alquileres', 'Comida', 'Compras', 'Otro']
     };
 
@@ -1019,7 +1019,7 @@
 
     const CATEGORY_STYLES = {
       'Gastos Fijos': { bar: 'bg-indigo-600 dark:bg-indigo-500', subBar: 'bg-indigo-400/80 dark:bg-indigo-500/60', badge: 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border-indigo-100 dark:border-indigo-900' },
-      'Recreativo': { bar: 'bg-amber-500', subBar: 'bg-amber-400/80 dark:bg-amber-500/60', badge: 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-100 dark:border-amber-900' },
+      'Compras': { bar: 'bg-amber-500', subBar: 'bg-amber-400/80 dark:bg-amber-500/60', badge: 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-100 dark:border-amber-900' },
       'Viajes': { bar: 'bg-sky-500', subBar: 'bg-sky-400/80 dark:bg-sky-500/60', badge: 'bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border-sky-100 dark:border-sky-900' }
     };
 
@@ -1032,13 +1032,13 @@
     };
 
     const SAMPLE_DATA = [
-      { id: 'sample-1', fecha: '2026-12-18', monto: 156842, moneda: 'ARS', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 1, prestamo: 0, categoria: 'Gastos Fijos', subcategoria: 'Alimentos', descripcion: 'DLO*PedidosYa Market' },
-      { id: 'sample-2', fecha: '2026-12-14', monto: 97500, moneda: 'ARS', medio: 'Credito', tarjeta: 'Mercado Pago Master Card', cuotas: 1, prestamo: 48750, categoria: 'Recreativo', subcategoria: 'Comida', descripcion: 'Cena con amigos (mitad transferida)' },
-      { id: 'sample-3', fecha: '2026-12-10', monto: 280498.26, moneda: 'ARS', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 6, prestamo: 0, categoria: 'Recreativo', subcategoria: 'Deportes', descripcion: 'PAYU*AR*ADIDAS' },
+      { id: 'sample-1', fecha: '2026-12-18', monto: 156842, moneda: 'ARS', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 1, prestamo: 0, categoria: 'Compras', subcategoria: 'Alimentos', descripcion: 'DLO*PedidosYa Market' },
+      { id: 'sample-2', fecha: '2026-12-14', monto: 97500, moneda: 'ARS', medio: 'Credito', tarjeta: 'Mercado Pago Master Card', cuotas: 1, prestamo: 48750, categoria: 'Compras', subcategoria: 'Comida', descripcion: 'Cena con amigos (mitad transferida)' },
+      { id: 'sample-3', fecha: '2026-12-10', monto: 280498.26, moneda: 'ARS', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 6, prestamo: 0, categoria: 'Compras', subcategoria: 'Vestimenta', descripcion: 'PAYU*AR*ADIDAS' },
       { id: 'sample-4', fecha: '2026-12-05', monto: 120000, moneda: 'ARS', medio: 'Transferencia', tarjeta: '', cuotas: 1, prestamo: 0, categoria: 'Gastos Fijos', subcategoria: 'Expensas', descripcion: 'Expensas del mes' },
       { id: 'sample-5', fecha: '2026-12-02', monto: 185.50, moneda: 'USD', medio: 'Credito', tarjeta: 'BBVA Master Card', cuotas: 1, prestamo: 0, categoria: 'Viajes', subcategoria: 'Hospedaje', descripcion: 'Airbnb reserva escapada' },
       { id: 'sample-6', fecha: '2026-11-25', monto: 609.89, moneda: 'USD', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 1, prestamo: 0, categoria: 'Viajes', subcategoria: 'Pasajes', descripcion: 'UNITED AIR 0162160705283' },
-      { id: 'sample-7', fecha: '2026-11-19', monto: 67.82, moneda: 'USD', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 1, prestamo: 0, categoria: 'Recreativo', subcategoria: 'Deportes', descripcion: 'GOOGLE *Hole19 G' },
+      { id: 'sample-7', fecha: '2026-11-19', monto: 67.82, moneda: 'USD', medio: 'Credito', tarjeta: 'BBVA Visa', cuotas: 1, prestamo: 0, categoria: 'Compras', subcategoria: 'Deportes', descripcion: 'GOOGLE *Hole19 G' },
       { id: 'sample-8', fecha: '2026-11-10', monto: 100008.83, moneda: 'ARS', medio: 'Credito', tarjeta: 'BBVA Master Card', cuotas: 1, prestamo: 0, categoria: 'Gastos Fijos', subcategoria: 'Alquiler', descripcion: 'MERPAGO SHELLBOX' }
     ];
 
@@ -1223,7 +1223,7 @@
           tarjeta: row.tarjeta || '',
           cuotas: Number(row.cuotas) || 1,
           prestamo: Number(row.prestamo) || 0,
-          categoria: row.categoria || 'Recreativo',
+          categoria: row.categoria === 'Recreativo' ? 'Compras' : (row.categoria || 'Compras'),
           subcategoria: row.subcategoria || 'Otro',
           descripcion: row.descripcion || ''
         }));
@@ -1257,7 +1257,7 @@
           moneda: row.moneda || 'ARS',
           medio: row.medio || 'Transferencia',
           tarjeta: row.tarjeta || '',
-          categoria: row.categoria || 'Gastos Fijos',
+          categoria: row.categoria === 'Recreativo' ? 'Compras' : (row.categoria || 'Gastos Fijos'),
           subcategoria: row.subcategoria || 'Alquiler',
           mes_inicio: row.mes_inicio,
           mes_fin: row.mes_fin || ''
@@ -1749,7 +1749,7 @@
 
       // 2) Categoría y Subcategoría
       const barsContainer = document.getElementById('categoryBars');
-      const categories = ['Gastos Fijos', 'Recreativo', 'Viajes'];
+      const categories = ['Gastos Fijos', 'Compras', 'Viajes'];
       const catTotals = {};
       const subTotals = {};
 
@@ -1856,7 +1856,7 @@
 
       emptyState.classList.add('hidden');
       tbody.innerHTML = filtered.map(item => {
-        const style = CATEGORY_STYLES[item.categoria] || CATEGORY_STYLES['Recreativo'];
+        const style = CATEGORY_STYLES[item.categoria] || CATEGORY_STYLES['Compras'];
         const neto = getNetAmount(item);
         const isEditing = item.id === editingExpenseId;
 
@@ -2052,7 +2052,7 @@
       const monthlyData = months.map(ym => {
         let fijosARS = 0, fijosUSD = 0;
         let cuotasARS = 0, cuotasUSD = 0;
-        const catARS = { 'Gastos Fijos': 0, 'Recreativo': 0, 'Viajes': 0 };
+        const catARS = { 'Gastos Fijos': 0, 'Compras': 0, 'Viajes': 0 };
 
         // 1) Scheduled recurring fixed expenses active in ym
         scheduledExpenses.forEach(s => {
@@ -2082,7 +2082,7 @@
                 cuotasUSD += cuotaVal;
               } else {
                 cuotasARS += cuotaVal;
-                const cat = catARS[e.categoria] !== undefined ? e.categoria : 'Recreativo';
+                const cat = catARS[e.categoria] !== undefined ? e.categoria : 'Compras';
                 catARS[cat] += cuotaVal;
               }
             }
@@ -2099,13 +2099,13 @@
         chartEl.innerHTML = `
           <div class="min-w-[640px] grid grid-cols-12 gap-2.5 items-end pt-6">
             ${monthlyData.map(d => {
-              const catTotal = Math.max(0, d.catARS['Gastos Fijos']) + Math.max(0, d.catARS['Recreativo']) + Math.max(0, d.catARS['Viajes']);
+              const catTotal = Math.max(0, d.catARS['Gastos Fijos']) + Math.max(0, d.catARS['Compras']) + Math.max(0, d.catARS['Viajes']);
               const pFijos = catTotal > 0 ? (Math.max(0, d.catARS['Gastos Fijos']) / catTotal) * 100 : 0;
-              const pRec = catTotal > 0 ? (Math.max(0, d.catARS['Recreativo']) / catTotal) * 100 : 0;
+              const pCom = catTotal > 0 ? (Math.max(0, d.catARS['Compras']) / catTotal) * 100 : 0;
               const pVia = catTotal > 0 ? (Math.max(0, d.catARS['Viajes']) / catTotal) * 100 : 0;
               const [, m] = d.ym.split('-');
               const mShort = MONTH_SHORT[parseInt(m, 10) - 1] || m;
-              const tooltip = `${formatYearMonth(d.ym)} · Total ARS: ${formatMoney(d.totalARS, 'ARS')} | Fijos: ${pFijos.toFixed(0)}% · Recreativo: ${pRec.toFixed(0)}% · Viajes: ${pVia.toFixed(0)}%`;
+              const tooltip = `${formatYearMonth(d.ym)} · Total ARS: ${formatMoney(d.totalARS, 'ARS')} | Fijos: ${pFijos.toFixed(0)}% · Compras: ${pCom.toFixed(0)}% · Viajes: ${pVia.toFixed(0)}%`;
 
               return `
                 <div class="flex flex-col items-center gap-1.5" title="${tooltip}">
@@ -2115,7 +2115,7 @@
                   <div class="w-full h-44 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 overflow-hidden flex flex-col justify-end p-0.5">
                     ${catTotal > 0 ? `
                       <div style="height: ${pVia}%" class="w-full bg-sky-500 transition-all duration-300" title="Viajes ${pVia.toFixed(1)}%"></div>
-                      <div style="height: ${pRec}%" class="w-full bg-amber-500 transition-all duration-300" title="Recreativo ${pRec.toFixed(1)}%"></div>
+                      <div style="height: ${pCom}%" class="w-full bg-amber-500 transition-all duration-300" title="Compras ${pCom.toFixed(1)}%"></div>
                       <div style="height: ${pFijos}%" class="w-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300" title="Gastos Fijos ${pFijos.toFixed(1)}%"></div>
                     ` : ''}
                   </div>
@@ -2217,8 +2217,22 @@
         return { categoria: 'Viajes', subcategoria: 'Hospedaje' };
       }
       if (d.includes('PEDIDOSYA') || d.includes('MARKET') || d.includes('ALIMENTOS') || d.includes('RAPPI')) {
-        return { categoria: 'Gastos Fijos', subcategoria: 'Alimentos' };
+        return { categoria: 'Compras', subcategoria: 'Alimentos' };
       }
+      if (d.includes('EXPENSA')) return { categoria: 'Gastos Fijos', subcategoria: 'Expensas' };
+      if (d.includes('SEGURO')) return { categoria: 'Gastos Fijos', subcategoria: 'Seguros' };
+      if (d.includes('ALQUILER')) return { categoria: 'Gastos Fijos', subcategoria: 'Alquiler' };
+      if (d.includes('ADIDAS') || d.includes('PUMA') || d.includes('ZARA') || d.includes('INDUMENTARIA')) {
+        return { categoria: 'Compras', subcategoria: 'Vestimenta' };
+      }
+      if (d.includes('HOLE19') || d.includes('GOLF')) {
+        return { categoria: 'Compras', subcategoria: 'Deportes' };
+      }
+      if (d.includes('PIZZ') || d.includes('CAFE') || d.includes('GRILL') || d.includes('DEAN DENNYS')) {
+        return { categoria: 'Compras', subcategoria: 'Comida' };
+      }
+      return { categoria: 'Compras', subcategoria: 'Otro' };
+    }
       if (d.includes('EXPENSA')) return { categoria: 'Gastos Fijos', subcategoria: 'Expensas' };
       if (d.includes('SEGURO')) return { categoria: 'Gastos Fijos', subcategoria: 'Seguros' };
       if (d.includes('ALQUILER')) return { categoria: 'Gastos Fijos', subcategoria: 'Alquiler' };
@@ -2435,10 +2449,10 @@
 
     document.getElementById('btnLoadDemoStatement').addEventListener('click', () => {
       importTextArea.value = [
-        `${getTodayISO(-1)}, PEDIDOSYA*DEAN DENNYS, 26043, Recreativo, Comida`,
+        `${getTodayISO(-1)}, PEDIDOSYA*DEAN DENNYS, 26043, Compras, Comida`,
         `${getTodayISO(-3)}, MERPAGO SHELLBOX, 82010.04, Gastos Fijos, Alquiler`,
         `${getTodayISO(-5)}, HILTON PILAR, 51842.98, Viajes, Hospedaje`,
-        `${getTodayISO(-7)}, CENTRAL DE ALIMENTOS, 35645.33, Gastos Fijos, Alimentos`
+        `${getTodayISO(-7)}, CENTRAL DE ALIMENTOS, 35645.33, Compras, Alimentos`
       ].join('\n');
       parseStatementText();
     });
